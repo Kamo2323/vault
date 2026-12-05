@@ -685,7 +685,9 @@ function cmdCatalogInfo() {
   if (!items) { say('No catalog in this copy of the repo.'); return }
   const counts = {}
   for (const it of items) counts[it.kind ?? 'other'] = (counts[it.kind ?? 'other'] ?? 0) + 1
-  say(`Maximilian's catalog: ${counts.website ?? 0} websites, ${counts.image ?? 0} images (${items.length} items in all: ${Object.entries(counts).map(([k, n]) => `${n} ${k}`).join(', ')})`)
+  const many = { website: 'websites', image: 'images', video: 'videos', repo: 'repos', skill: 'skills', mcp: 'MCP servers', reel: 'reels', post: 'X posts' }
+  const parts = Object.entries(counts).map(([k, n]) => `${n} ${n === 1 ? (many[k] ?? k).replace(/s$/, '') : (many[k] ?? k)}`)
+  say(`Maximilian's catalog: ${parts.join(', ')}`)
 }
 
 async function cmdOnline(url) {

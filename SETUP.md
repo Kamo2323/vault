@@ -21,7 +21,7 @@ The person needs Node 22 or newer and Git. If `node --version` fails or prints a
 
 Before you ask, find the person's first name. Try `git config --global user.name`, then the full name of the computer account (`id -F` on macOS, `(Get-LocalUser $env:USERNAME).FullName` in PowerShell on Windows). If you find nothing, leave it empty and the default name becomes "My Vault".
 
-Count the catalog: `node scripts/vault.mjs catalog-info` prints the number of websites and images in Maximilian's catalog. If it says there is no catalog, leave the catalog line out of question 2.
+Count the catalog: `node scripts/vault.mjs catalog-info` prints how many websites, images and videos Maximilian's catalog has. If it says there is no catalog, leave the catalog line out of question 2.
 
 Then ask exactly these five questions in one message, in the chat. Number them. Show the defaults so the person can answer in one line, for example "1 default, 2 all, 3 yes, 4 no, 5 skip".
 
@@ -36,12 +36,12 @@ Then ask exactly these five questions in one message, in the chat. Number them. 
    - [x] Reels
    - [x] X posts
    - [x] Notebook
-   - [x] Load Maximilian's catalog? N websites, M images
+   - [x] Load Maximilian's catalog? <counts>
 3. Import the skills and MCP servers already installed on this computer into Mine? Default: yes.
 4. Do you want to put it online now? If yes, where? Default: no, it stays on this computer.
 5. Paste 1 to 3 links to save as your first items. You can skip this.
 
-Fill in [Name] and the real counts for N and M before you send the message. Ask nothing else. If an answer is unclear, ask about that one answer again.
+Fill in [Name], and put the counts that `catalog-info` printed in place of <counts>, for example "10 websites, 134 images, 23 videos". Ask nothing else. If an answer is unclear, ask about that one answer again.
 
 ## 3. Run setup
 
