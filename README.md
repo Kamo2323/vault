@@ -14,7 +14,7 @@ Set up my vault: clone github.com/Kamo2323/vault and follow SETUP.md
 
 ## What you get
 
-- **Mine** lists what is installed on your computer: your skills, your repos (local folders and GitHub) and your MCP servers. The helper keeps it in step every 10 minutes.
+- **Mine** lists what is installed on your computer: your skills, your repos (local folders and GitHub) and your MCP servers. The helper keeps it in step every 10 minutes. For each repo and each skill you wrote, it sends the README or skill file to your agent CLI, which writes a one-page summary. The first import takes about 5 to 10 minutes.
 - **Saved** holds what you came across and kept: skills, repos, MCP servers, websites, images, videos, reels and X posts, plus one notebook page. Every item has an image, a headline, a one-line summary and its source. Websites and images also get their colour palette, fonts and a note on why they look good.
 - A chat box on every page. Paste a link to save it, write `note: ...` to add a line to the notebook, or ask a question about your vault.
 - "Copy for Claude" on every item and list, which copies it as Markdown for your agent.

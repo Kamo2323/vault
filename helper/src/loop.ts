@@ -32,7 +32,9 @@ export async function startLoop(api = new VaultApi(), signal?: AbortSignal, deps
         if (worked) continue
         if (Date.now() >= nextSync) {
           nextSync = Date.now() + SYNC_MS
-          await (deps.sync ?? syncMine)(api, { jobWaiting: async () => signal?.aborted || await runIteration(api,deps.handler) })
+          const synced = await (deps.sync ?? syncMine)(api, { jobWaiting: async () => signal?.aborted || await runIteration(api,deps.handler) })
+          // A sync that gave way to a job tries again after the next idle poll, not 10 minutes later.
+          if ((synced as { skipped?: boolean } | undefined)?.skipped) nextSync = 0
         }
         if (!signal?.aborted) await sleep(IDLE_POLL_MS, signal)
       } catch (e) { if (signal?.aborted) break; console.error(safeError(e)); await sleep(IDLE_POLL_MS, signal).catch(() => {}) }

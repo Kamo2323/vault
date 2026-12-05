@@ -98,10 +98,12 @@ function writeEnv(file, values) {
 
 /** Windows .cmd files need a shell (Node refuses them otherwise); quote arguments for it. */
 function needsShell(cmd) { return IS_WIN && /\.(cmd|bat)$/i.test(cmd) }
+/** cmd.exe points %~dp0 at the current folder when a bare batch name is quoted, which breaks npm.cmd. Quote only paths with spaces. */
+function shellCmd(cmd) { return needsShell(cmd) && /\s/.test(cmd) ? `"${cmd}"` : cmd }
 function shellArgs(cmd, args) { return needsShell(cmd) ? args.map((a) => (/[\s&()^|<>"]/.test(a) ? `"${a.replace(/"/g, '""')}"` : a)) : args }
 
 function run(cmd, args, opts = {}) {
-  const r = spawnSync(needsShell(cmd) ? `"${cmd}"` : cmd, shellArgs(cmd, args), { stdio: 'inherit', shell: needsShell(cmd), ...opts })
+  const r = spawnSync(shellCmd(cmd), shellArgs(cmd, args), { stdio: 'inherit', shell: needsShell(cmd), ...opts })
   if (r.error) throw r.error
   return r.status ?? 1
 }
@@ -113,7 +115,7 @@ function must(cmd, args, opts = {}) {
 
 function capture(cmd, args, opts = {}) {
   try {
-    return execFileSync(needsShell(cmd) ? `"${cmd}"` : cmd, shellArgs(cmd, args), { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: 20000, shell: needsShell(cmd), ...opts }).trim()
+    return execFileSync(shellCmd(cmd), shellArgs(cmd, args), { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: 20000, shell: needsShell(cmd), ...opts }).trim()
   } catch { return null }
 }
 
@@ -581,8 +583,12 @@ function chooseMcpName(claude, codex) {
   if (c.mcpName) return c.mcpName
   const mine = MCP
   const taken = (name) => {
-    const fromClaude = claude ? capture(claude, ['mcp', 'get', name]) : null
-    if (fromClaude && !fromClaude.includes(mine)) return true
+    if (claude) {
+      const r = spawnSync(shellCmd(claude), shellArgs(claude, ['mcp', 'get', name]), { encoding: 'utf8', timeout: 30000, shell: needsShell(claude) })
+      const text = `${r.stdout ?? ''}${r.stderr ?? ''}`
+      // Only "No MCP server named" means free. Any other failure counts as taken, so we never remove someone else's entry.
+      if (r.status === 0 ? !text.includes(mine) : !/No MCP server named/i.test(text)) return true
+    }
     const codexToml = readFileSafe(path.join(os.homedir(), '.codex', 'config.toml'))
     const block = new RegExp(`\\[mcp_servers\\.${name}\\]([\\s\\S]*?)(\\n\\[|$)`).exec(codexToml)
     if (block && !block[1].replace(/\\\\/g, '\\').includes(mine)) return true
@@ -606,14 +612,14 @@ function cmdMcpOn() {
   const claude = which('claude')
   if (claude) {
     capture(claude, ['mcp', 'remove', '--scope', 'user', name])
-    const r = spawnSync(needsShell(claude) ? `"${claude}"` : claude, shellArgs(claude, ['mcp', 'add', '--scope', 'user', name, '--', ...cmd]), { encoding: 'utf8', shell: needsShell(claude) })
+    const r = spawnSync(shellCmd(claude), shellArgs(claude, ['mcp', 'add', '--scope', 'user', name, '--', ...cmd]), { encoding: 'utf8', shell: needsShell(claude) })
     if (r.status === 0) { say(`    Claude Code: MCP server "${name}" added (user scope).`); done++ }
     else warn(`Claude Code MCP add failed: ${(r.stderr || r.stdout).trim()}`)
   }
   const codex = which('codex')
   if (codex) {
     capture(codex, ['mcp', 'remove', name])
-    const r = spawnSync(needsShell(codex) ? `"${codex}"` : codex, shellArgs(codex, ['mcp', 'add', name, '--', ...cmd]), { encoding: 'utf8', shell: needsShell(codex) })
+    const r = spawnSync(shellCmd(codex), shellArgs(codex, ['mcp', 'add', name, '--', ...cmd]), { encoding: 'utf8', shell: needsShell(codex) })
     if (r.status === 0) { say(`    Codex: MCP server "${name}" added (~/.codex/config.toml).`); done++ }
     else warn(`Codex MCP add failed: ${(r.stderr || r.stdout).trim()}`)
   }
