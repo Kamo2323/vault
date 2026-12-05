@@ -103,7 +103,7 @@ It stops the site and the helper, removes autostart and the MCP registration, an
 
 ## Maximilian's catalog
 
-Maximilian keeps his own vault and labelled some of his favourite saves as a starter set. Setup offers it as the last line of question 2. The catalog holds links and write-ups only. When you load it, the helper takes fresh screenshots of the websites on your computer and loads the images from their original addresses. Links that no longer work are skipped. Each item shows a small "From Maximilian's Vault" credit that links to [his X profile](https://x.com/SnooptyX).
+Maximilian keeps his own vault and picked his favourite saves as a starter set: 7 websites, 128 images in 14 sets and 22 videos, most of them design references. Setup offers it as the last line of question 2. The catalog holds links and write-ups only. When you load it, the helper takes fresh screenshots of the websites on your computer and loads the images from their original addresses. Links that no longer work are skipped. Each item shows a small "From Maximilian's Vault" credit that links to [his X profile](https://x.com/SnooptyX).
 
 To load it later: `node scripts/vault.mjs catalog`.
 
