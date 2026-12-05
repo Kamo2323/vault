@@ -1,0 +1,14 @@
+{
+    "tools":  [
+                  "Read",
+                  "StructuredOutput"
+              ],
+    "mcpServerCount":  0,
+    "pluginSources":  [
+                          "cc-plugin-agents-md@builtin",
+                          "cc-plugin-telemetry@builtin",
+                          "cc-plugin-privacy@builtin",
+                          "cc-plugin-plugin-authoring@builtin"
+                      ],
+    "hookEventCount":  0
+}

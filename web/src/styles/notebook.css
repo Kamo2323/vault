@@ -1,0 +1,539 @@
+/* ---------- Notebook: one reading column ----------
+   Title and hint, a glass toolbar that docks under the top bar, and the page
+   itself on a plain sheet. The outline of headings hangs in the margin when
+   there is room for it. */
+
+.nb-page {
+  max-width: calc(760px + 2 * var(--gutter));
+  padding-bottom: 96px;
+}
+
+.nb-page .ui-phead__sub code {
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 0.93em;
+}
+
+.nb {
+  position: relative;
+}
+
+/* ----- The toolbar ----- */
+
+/* It sticks one pixel under the top bar's edge, so its own top hairline lies
+   under the bar's and the two read as one line */
+.nb__bar {
+  position: sticky;
+  z-index: 10;
+  top: calc(var(--bar-h) - 1px);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 46px;
+  margin-bottom: 10px;
+  padding: 0 14px 0 5px;
+}
+
+.nb__tools {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  padding: 5px 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+.nb__tools::-webkit-scrollbar {
+  display: none;
+}
+
+/* The icon button, without its box until it is hovered or switched on */
+.nb__tool.ui-btn {
+  --btn-h: 34px;
+  border-color: transparent;
+  background: none;
+}
+
+.nb__tool.ui-btn:focus-visible {
+  outline-offset: -2px;
+}
+
+.nb__sep {
+  flex: none;
+  width: 1px;
+  height: 18px;
+  margin: 0 6px;
+  background: var(--line);
+}
+
+.nb__status {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink-2);
+  font-size: 12.5px;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.nb__status[data-state='error'],
+.nb__status[data-state='conflict'] {
+  color: var(--danger);
+}
+
+@media (pointer: coarse) {
+  .nb__tool.ui-btn {
+    --btn-h: 44px;
+    width: 40px;
+  }
+  .nb__tools {
+    padding: 0;
+  }
+}
+
+/* A phone: the save state stays put; if the tools ever run out of room they
+   scroll sideways under a fade */
+@container main (max-width: 560px) {
+  .nb__bar {
+    gap: 8px;
+    padding-right: 12px;
+  }
+  .nb__tools {
+    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 22px), transparent);
+    mask-image: linear-gradient(90deg, #000 calc(100% - 22px), transparent);
+  }
+  /* All eight tools fit a phone when they stand shoulder to shoulder */
+  .nb__tools {
+    gap: 0;
+  }
+  .nb__sep {
+    display: none;
+  }
+  .nb__tool.ui-btn {
+    width: 32px;
+  }
+  .nb__status {
+    max-width: 8.5em;
+    white-space: normal;
+  }
+}
+
+/* ----- Changed on another device ----- */
+
+.nb__conflict {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  margin-bottom: 10px;
+  padding: 14px 16px;
+  border: 1px solid color-mix(in srgb, var(--danger) 45%, transparent);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  color: var(--ink-2);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.nb__conflict p {
+  flex: 1 1 300px;
+  max-width: 58ch;
+  text-wrap: pretty;
+}
+
+.nb__conflict b {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.nb__conflict-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* ----- The sheet ----- */
+
+/* The padding is on the editable page, not on the sheet, so a click anywhere
+   on the sheet lands in the text */
+.nb__sheet {
+  min-height: max(420px, calc(100dvh - var(--bar-h) - 320px));
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+}
+
+.nb__sheet > div,
+.nb__doc {
+  min-height: inherit;
+}
+
+.nb__doc {
+  padding: 28px 20px 48px;
+  outline: none;
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.65;
+  overflow-wrap: break-word;
+}
+
+@container main (min-width: 600px) {
+  .nb__doc {
+    padding: 44px 48px 64px;
+  }
+}
+
+@container main (min-width: 860px) {
+  .nb__doc {
+    padding: 56px 96px 80px;
+  }
+}
+
+/* ----- What he writes, in the Dusk type scale ----- */
+
+.nb__doc > * + * {
+  margin-top: 0.8em;
+}
+
+.nb__doc h1,
+.nb__doc h2,
+.nb__doc h3,
+.nb__doc h4,
+.nb__doc h5,
+.nb__doc h6 {
+  color: var(--ink);
+  text-wrap: balance;
+  scroll-margin-top: calc(var(--bar-h) + 64px);
+}
+
+.nb__doc h1 {
+  font-size: 30px;
+  font-weight: 300;
+  line-height: 1.15;
+  letter-spacing: -0.035em;
+}
+
+.nb__doc h2 {
+  font-size: 21px;
+  font-weight: 400;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+
+.nb__doc h3 {
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
+.nb__doc h4,
+.nb__doc h5,
+.nb__doc h6 {
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+/* More air above a heading than below it */
+.nb__doc > * + h1 {
+  margin-top: 1.7em;
+}
+
+.nb__doc > * + h2 {
+  margin-top: 1.7em;
+}
+
+.nb__doc > * + h3,
+.nb__doc > * + h4,
+.nb__doc > * + h5,
+.nb__doc > * + h6 {
+  margin-top: 1.5em;
+}
+
+.nb__doc > h1 + *,
+.nb__doc > h2 + *,
+.nb__doc > h3 + * {
+  margin-top: 0.55em;
+}
+
+.nb__doc strong {
+  font-weight: 600;
+}
+
+/* Geist has no italic of its own: let the browser slant it here */
+.nb__doc em {
+  font-style: italic;
+  font-synthesis: style;
+}
+
+.nb__doc s {
+  color: var(--ink-2);
+}
+
+.nb__doc a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--ink-3);
+  cursor: pointer;
+  transition: text-decoration-color var(--t-fast) ease;
+}
+
+.nb__doc a:hover {
+  text-decoration-color: var(--ink);
+}
+
+.nb__doc ul,
+.nb__doc ol {
+  padding-left: 22px;
+}
+
+.nb__doc li + li,
+.nb__doc li > ul,
+.nb__doc li > ol {
+  margin-top: 0.3em;
+}
+
+.nb__doc li::marker {
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.nb__doc li > p {
+  margin: 0;
+}
+
+.nb__doc blockquote {
+  padding-left: 18px;
+  border-left: 1px solid var(--ink-3);
+  color: var(--ink-2);
+}
+
+.nb__doc blockquote > * + * {
+  margin-top: 0.6em;
+}
+
+.nb__doc code {
+  padding: 1px 5px;
+  border-radius: var(--r);
+  background: var(--fill-3);
+  font-family: var(--mono);
+  font-size: 0.87em;
+}
+
+.nb__doc pre {
+  padding: 14px 16px;
+  overflow-x: auto;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r);
+  background: var(--bg);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.nb__doc pre code {
+  padding: 0;
+  background: none;
+  font-size: inherit;
+}
+
+.nb__doc hr {
+  height: 1px;
+  margin: 1.8em 0;
+  border: 0;
+  background: var(--line);
+}
+
+.nb__doc hr.ProseMirror-selectednode {
+  background: var(--ink-2);
+}
+
+.nb__doc p.is-editor-empty:first-child::before {
+  float: left;
+  height: 0;
+  color: var(--ink-dim);
+  content: attr(data-placeholder);
+  pointer-events: none;
+}
+
+/* ----- Checklists: a squared box that fills white, like the solid button ----- */
+
+.nb__doc ul[data-type='taskList'] {
+  padding-left: 0;
+  list-style: none;
+}
+
+.nb__doc ul[data-type='taskList'] li {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+}
+
+.nb__doc ul[data-type='taskList'] li > label {
+  display: grid;
+  flex: none;
+  place-items: center;
+  /* one line of text tall, so the box sits on the first line */
+  height: 1.65em;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.nb__doc ul[data-type='taskList'] li > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.nb__doc ul[data-type='taskList'] input[type='checkbox'] {
+  appearance: none;
+  -webkit-appearance: none;
+  display: grid;
+  place-content: center;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  border: 1px solid var(--icon-faint);
+  border-radius: var(--r);
+  background: var(--fill-1);
+  cursor: pointer;
+  transition:
+    background-color var(--t-fast) ease,
+    border-color var(--t-fast) ease;
+}
+
+.nb__doc ul[data-type='taskList'] input[type='checkbox']:hover {
+  border-color: var(--ink);
+}
+
+.nb__doc ul[data-type='taskList'] input[type='checkbox']:checked {
+  border-color: var(--solid);
+  background: var(--solid);
+}
+
+.nb__doc ul[data-type='taskList'] input[type='checkbox']:checked::after {
+  content: '';
+  width: 8px;
+  height: 4px;
+  margin-top: -2px;
+  border-bottom: 1.5px solid var(--on-solid);
+  border-left: 1.5px solid var(--on-solid);
+  rotate: -45deg;
+}
+
+.nb__doc li[data-checked='true'] > div {
+  color: var(--ink-3);
+  text-decoration: line-through;
+  text-decoration-color: var(--icon-faint);
+}
+
+/* A phone: the box takes a 44px tap area without growing */
+@media (pointer: coarse) {
+  .nb__doc ul[data-type='taskList'] li > label {
+    position: relative;
+  }
+  .nb__doc ul[data-type='taskList'] li > label::after {
+    content: '';
+    position: absolute;
+    inset: -8px -12px;
+  }
+}
+
+/* ----- The outline of headings, in the right margin ----- */
+
+.nb__outline {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(100% + 40px);
+  display: none;
+  width: 180px;
+}
+
+.nb__outline-in {
+  position: sticky;
+  top: calc(var(--bar-h) + 24px);
+  display: grid;
+  gap: 10px;
+  max-height: calc(100dvh - var(--bar-h) - 48px);
+  overflow-y: auto;
+}
+
+.nb__outline-title {
+  color: var(--ink-3);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+.nb__outline ol {
+  display: grid;
+  gap: 1px;
+  margin: 0;
+  padding: 0;
+  border-left: 1px solid var(--line);
+  list-style: none;
+}
+
+.nb__outline button {
+  display: block;
+  width: 100%;
+  padding: 4px 0 4px 14px;
+  overflow: hidden;
+  color: var(--ink-2);
+  font-size: 13px;
+  line-height: 1.4;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: color var(--t-fast) ease;
+}
+
+.nb__outline button:hover {
+  color: var(--ink);
+}
+
+.nb__outline button:focus-visible {
+  outline-offset: -2px;
+}
+
+.nb__outline li[data-level='2'] button {
+  padding-left: 26px;
+}
+
+.nb__outline li[data-level='3'] button,
+.nb__outline li[data-level='4'] button,
+.nb__outline li[data-level='5'] button,
+.nb__outline li[data-level='6'] button {
+  padding-left: 38px;
+  font-size: 12.5px;
+}
+
+/* From 1000px the outline shows. Up to 1300px there is no margin to hang it
+   in, so the column moves left and makes room; above that the column stays
+   centred and the outline sits beside it. */
+@container main (min-width: 1000px) {
+  .nb__outline {
+    display: block;
+  }
+  .nb-page:has(.nb__outline) {
+    max-width: calc(760px + 220px + 2 * var(--gutter));
+    padding-right: calc(var(--gutter) + 220px);
+  }
+}
+
+@container main (min-width: 1300px) {
+  .nb-page:has(.nb__outline) {
+    max-width: calc(760px + 2 * var(--gutter));
+    padding-right: var(--gutter);
+  }
+}
+
+@media (max-width: 767px) {
+  .nb-page {
+    padding-bottom: 48px;
+  }
+}

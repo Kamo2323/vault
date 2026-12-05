@@ -1,0 +1,376 @@
+/* ---------- Devices and the iPhone guide ----------
+   A reading column: section subheads, then rows on hairlines. Nothing is boxed
+   except the one thing he has to copy (a new share key). */
+
+.dv-page {
+  max-width: calc(760px + 2 * var(--gutter));
+  padding-bottom: 96px;
+}
+
+.dv {
+  display: grid;
+  gap: 56px;
+  margin-top: 18px;
+}
+
+.dv-note {
+  margin-top: 18px;
+  color: var(--ink-2);
+  font-size: 14px;
+}
+
+.dv-error {
+  color: var(--danger);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+/* ----- A section: subhead, one line, then its rows ----- */
+
+.dv-sec {
+  min-width: 0;
+}
+
+.dv-sec__title {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  color: var(--ink);
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+.dv-sec__title .ui-dot {
+  align-self: center;
+}
+
+.dv-sec__count {
+  color: var(--ink-3);
+  font-size: 12.5px;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.dv-sec__sub {
+  max-width: 62ch;
+  margin-top: 6px;
+  color: var(--ink-2);
+  font-size: 14px;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.dv-sec__sub a,
+.guide a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--ink-3);
+  transition: text-decoration-color var(--t-fast) ease;
+}
+
+.dv-sec__sub a:hover,
+.guide a:hover {
+  text-decoration-color: var(--ink);
+}
+
+.dv-sec__foot {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+/* ----- Rows on hairlines ----- */
+
+.dv-list {
+  margin-top: 18px;
+  border-top: 1px solid var(--line);
+}
+
+.dv-row {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px 14px;
+  min-height: 68px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.dv-row__icon {
+  display: grid;
+  color: var(--icon);
+}
+
+.dv-row__text {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.dv-row__name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  min-height: 26px;
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.dv-row__meta {
+  color: var(--ink-3);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+.dv-row__edit {
+  max-width: 320px;
+}
+
+.dv-row__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* A request waiting on him: the line under the name is an instruction, so it is
+   read at full strength, and the code is set to be compared by eye */
+.dv-row--request .dv-row__meta {
+  color: var(--ink-2);
+  font-size: 13.5px;
+}
+
+.dv-code {
+  margin-left: 4px;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.1em;
+}
+
+@media (max-width: 560px) {
+  /* Buttons with words drop under the text ... */
+  .dv-row {
+    grid-template-columns: 16px minmax(0, 1fr);
+  }
+  .dv-row__actions {
+    grid-column: 2;
+    justify-content: flex-start;
+  }
+  /* ... but the two icon buttons (rename, remove) stay on the name's line */
+  .dv-row:has(.dv-row__actions > .ui-btn[data-variant='icon']:first-child) {
+    grid-template-columns: 16px minmax(0, 1fr) auto;
+  }
+  .dv-row:has(.dv-row__actions > .ui-btn[data-variant='icon']:first-child) .dv-row__actions {
+    grid-column: 3;
+    flex-wrap: nowrap;
+    gap: 4px;
+  }
+}
+
+/* The key hint in the rename field means nothing on a phone keyboard */
+@media (pointer: coarse) {
+  .dv-row__edit .ui-kbd {
+    display: none;
+  }
+}
+
+/* ----- The share key: make one, and the one time it is shown ----- */
+
+.dv-key {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.dv-key .ui-field {
+  flex: 0 1 280px;
+}
+
+.dv-key .dv-error {
+  flex-basis: 100%;
+}
+
+.dv-made {
+  display: grid;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.dv-made__note {
+  color: var(--ink-2);
+  font-size: 14px;
+}
+
+.dv-made__key {
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 13.5px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  user-select: all;
+  -webkit-user-select: all;
+}
+
+.dv-made__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* ---------- The iPhone guide: the written steps ---------- */
+
+.guide {
+  color: var(--ink-2);
+  font-size: 15px;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+.guide > * + * {
+  margin-top: 14px;
+}
+
+/* Each step of the guide opens on a hairline */
+.guide hr {
+  height: 1px;
+  margin-top: 40px;
+  border: 0;
+  background: var(--line);
+}
+
+.guide hr + * {
+  margin-top: 30px;
+}
+
+.guide h1,
+.guide h2,
+.guide h3 {
+  color: var(--ink);
+  font-weight: 400;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+.guide h1,
+.guide h2 {
+  font-size: 20px;
+}
+
+.guide h3 {
+  font-size: 17px;
+}
+
+.guide strong {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+/* Geist has no italic of its own: let the browser slant it here */
+.guide em {
+  font-style: italic;
+  font-synthesis: style;
+}
+
+.guide code {
+  padding: 1px 5px;
+  border-radius: var(--r);
+  background: var(--fill-3);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 0.87em;
+  overflow-wrap: anywhere;
+}
+
+.guide pre {
+  margin: 10px 0 8px;
+  padding: 12px 14px;
+  overflow-x: auto;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r);
+  background: var(--surface);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.guide pre code {
+  padding: 0;
+  background: none;
+  font-size: inherit;
+  overflow-wrap: normal;
+}
+
+.guide blockquote {
+  margin: 10px 0 4px;
+  padding-left: 16px;
+  border-left: 1px solid var(--ink-3);
+}
+
+/* The numbered actions: one row each, the number in the margin */
+.guide ol {
+  margin-top: 20px;
+  border-top: 1px solid var(--line-2);
+  list-style: none;
+  counter-reset: step;
+}
+
+.guide ol > li {
+  position: relative;
+  padding: 13px 0 13px 40px;
+  border-bottom: 1px solid var(--line-2);
+  counter-increment: step;
+}
+
+.guide ol > li::before {
+  content: counter(step);
+  position: absolute;
+  top: 13px;
+  left: 0;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.guide ul {
+  display: grid;
+  gap: 6px;
+  margin-top: 8px;
+  padding-left: 18px;
+  list-style: disc;
+}
+
+.guide ul ul {
+  margin-top: 6px;
+}
+
+.guide li::marker {
+  color: var(--icon-faint);
+}
+
+.dv-foot {
+  margin-top: 40px;
+}
+
+@media (max-width: 767px) {
+  .dv-page {
+    padding-bottom: 48px;
+  }
+  .dv {
+    gap: 44px;
+  }
+  .guide ol > li {
+    padding-left: 30px;
+  }
+}

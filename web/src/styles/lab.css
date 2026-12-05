@@ -1,0 +1,134 @@
+/* The tuning dials for the living Home painting (components/lab/LivingLab.tsx).
+   A local tool: this file is loaded only with the dials, on a dev server. */
+
+.lab {
+  position: fixed;
+  z-index: 50;
+  right: 16px;
+  bottom: 16px;
+  width: 304px;
+  max-height: calc(100dvh - var(--bar-h) - 32px);
+  overflow-y: auto;
+  padding: 14px 16px 16px;
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.lab[data-closed] {
+  width: auto;
+  padding: 0;
+  overflow: visible;
+}
+
+.lab__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 4px;
+}
+
+.lab__title {
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.lab__title span {
+  margin-left: 6px;
+  color: var(--ink-3);
+  font-weight: 400;
+}
+
+.lab__note {
+  margin: 0 0 10px;
+  color: var(--ink-2);
+  font-size: 12.5px;
+}
+
+.lab__note[data-warn] {
+  color: var(--lit);
+}
+
+.lab__row {
+  padding: 9px 0;
+  border-top: 1px solid var(--line-2);
+}
+
+.lab__switch {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.lab__switch input {
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  accent-color: #fff;
+  cursor: pointer;
+}
+
+.lab__dial {
+  display: grid;
+  grid-template-columns: 62px 1fr 46px;
+  align-items: center;
+  gap: 10px;
+  margin-top: 7px;
+  color: var(--ink-2);
+  font-size: 12.5px;
+}
+
+.lab__dial[data-off] {
+  opacity: 0.4;
+}
+
+.lab__dial input {
+  width: 100%;
+  height: 16px;
+  margin: 0;
+  accent-color: #fff;
+  cursor: pointer;
+}
+
+.lab__dial output {
+  color: var(--ink-3);
+  font-family: var(--font-mono, ui-monospace, Consolas, monospace);
+  font-size: 11.5px;
+  text-align: right;
+}
+
+.lab__row .ui-btn {
+  margin-top: 8px;
+}
+
+.lab__foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line-2);
+}
+
+.lab__fps {
+  flex: 1 0 100%;
+  color: var(--ink-3);
+  font-size: 12px;
+}
+
+@media (max-width: 767px) {
+  .lab {
+    right: 10px;
+    bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 10px);
+    left: 10px;
+    width: auto;
+    max-height: 56dvh;
+  }
+
+  .lab[data-closed] {
+    left: auto;
+  }
+}

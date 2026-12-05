@@ -1,0 +1,37 @@
+name: Setup failed
+description: Setup stopped with an error, or the vault does not start.
+title: "Setup failed: "
+labels: ["setup"]
+body:
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options: ["macOS", "Windows", "Linux (not supported yet)", "Other"]
+    validations:
+      required: true
+  - type: dropdown
+    id: agent
+    attributes:
+      label: Coding agent
+      options: ["Claude Code", "Codex", "Other"]
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: Output of `node --version` and of `claude --version` or `codex --version`.
+  - type: textarea
+    id: output
+    attributes:
+      label: Last 30 lines of setup output
+      description: Paste the end of what `node scripts/vault.mjs setup` printed. Remove anything private first.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything else
+      description: What you answered to the five questions, and what you expected.

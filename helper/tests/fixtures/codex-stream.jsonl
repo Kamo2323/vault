@@ -1,0 +1,8 @@
+{"type":"thread.started","thread_id":"00000000-0000-0000-0000-000000000000"}
+{"type":"turn.started"}
+{"type":"item.completed","item":{"id":"item_0","type":"agent_message","text":"I'll look this up."}}
+{"type":"item.started","item":{"id":"item_1","type":"web_search","query":"","action":{"type":"other"}}}
+{"type":"item.completed","item":{"id":"item_1","type":"web_search","query":"diagram skill","action":{"type":"search","query":"diagram skill"}}}
+{"type":"item.completed","item":{"id":"item_2","type":"web_search","query":"https://example.com/readme","action":{"type":"open_page","url":"https://example.com/readme"}}}
+{"type":"item.completed","item":{"id":"item_3","type":"agent_message","text":"{\"title\":\"Example\",\"creator\":null}"}}
+{"type":"turn.completed","usage":{"input_tokens":42,"cached_input_tokens":30,"cache_write_input_tokens":0,"output_tokens":8,"reasoning_output_tokens":0}}

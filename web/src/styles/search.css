@@ -1,0 +1,133 @@
+/* Search: one large field over the band, then results grouped by world and
+   kind in the same grids and cards as the list pages (items.css). */
+
+.search-form {
+  max-width: 760px;
+}
+
+/* The one large field: taller than the lg Field, with larger type */
+.search-field .ui-field__box {
+  height: 56px;
+  padding: 0 14px 0 20px;
+  gap: 14px;
+}
+
+.search-field .ui-field__input {
+  font-size: 17px;
+}
+
+.search-form[data-pending] .ui-field__box > svg {
+  color: var(--ink);
+}
+
+@media (pointer: coarse) {
+  .search-field__keys {
+    display: none;
+  }
+}
+
+/* Nothing typed yet: what it searches, and a few words to try */
+.search-hint {
+  display: grid;
+  gap: 14px;
+  margin-top: 28px;
+  color: var(--ink-2);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.search-hint p {
+  max-width: 68ch;
+  text-wrap: pretty;
+}
+
+.search-none {
+  margin-top: 36px;
+}
+
+/* ----- Results: a world, then each kind in it ----- */
+
+.results-world {
+  margin-top: 64px;
+}
+
+.search-form + .results-world {
+  margin-top: 48px;
+}
+
+.results-kind {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 28px 0 14px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line-2);
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+.results-kind svg {
+  color: var(--icon);
+}
+
+.results-kind small {
+  color: var(--ink-3);
+  font-size: 12.5px;
+}
+
+.results-world > .t-section + .results-kind {
+  margin-top: 20px;
+}
+
+/* ----- The Notebook hit: the line around the match ----- */
+
+.nbhit {
+  display: grid;
+  gap: 10px;
+  max-width: 760px;
+  margin-top: 20px;
+  padding: 18px 20px 16px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r);
+  background: var(--surface);
+  transition:
+    background-color var(--t-fast) ease,
+    border-color var(--t-fast) ease;
+}
+
+.nbhit__text {
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.nbhit__go {
+  justify-self: start;
+  font-size: 13.5px;
+}
+
+@media (hover: hover) {
+  .nbhit:hover {
+    border-color: var(--line);
+    background: var(--surface-2);
+  }
+  .nbhit:hover .nbhit__go {
+    color: var(--ink);
+  }
+  .nbhit:hover .nbhit__go svg {
+    translate: 2px 0;
+  }
+}
+
+@container main (max-width: 600px) {
+  .search-field .ui-field__box {
+    height: 52px;
+    padding-left: 16px;
+  }
+  .results-world {
+    margin-top: 48px;
+  }
+}

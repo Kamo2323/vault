@@ -1,0 +1,9 @@
+/* Labels on the list pages: his labels on a card. The filter itself is the
+   Segmented primitive (LabelFilter.tsx) and sits in .lp-bar (items.css). */
+
+.labels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}

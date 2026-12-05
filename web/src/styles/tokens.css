@@ -1,0 +1,114 @@
+/* The vault: Dusk.
+   Cool near-black, one painted dusk sky, glass where something floats over it,
+   light Geist headlines in two tones, squared shapes, and one lit colour (the
+   orange of the horizon) kept for "new", "today" and live status. Dark by design.
+   The spec is docs/superpowers/specs/2026-11-13-dusk-redesign-design.md. */
+
+:root {
+  color-scheme: dark;
+
+  /* Surfaces: the page, a plain tile, a tile one step up */
+  --bg: #050608;
+  --surface: #0b0d12;
+  --surface-2: #11141b;
+
+  /* Text. --ink-3 is for meta text at 12.5px and up on --bg only; over the
+     painting or on glass use --ink-2. --ink-dim is the second tone of a
+     two-tone headline, and the placeholder colour. */
+  --ink: #f3f4f6;
+  --ink-2: rgb(243 244 246 / 0.66);
+  --ink-3: rgb(243 244 246 / 0.44);
+  --ink-dim: rgb(243 244 246 / 0.5);
+
+  /* Hairlines */
+  --line: rgb(255 255 255 / 0.11);
+  --line-2: rgb(255 255 255 / 0.07);
+
+  /* Translucent white fills, faintest to strongest: a tile on glass, a hover,
+     a key cap or button cell, the active segment */
+  --fill-1: rgb(255 255 255 / 0.025);
+  --fill-2: rgb(255 255 255 / 0.045);
+  --fill-3: rgb(255 255 255 / 0.07);
+  --fill-4: rgb(255 255 255 / 0.1);
+  --fill-5: rgb(255 255 255 / 0.14);
+  /* A dark backing for a small control that sits over the painting */
+  --backing: rgb(8 10 16 / 0.4);
+
+  /* The one lit colour, and the two status colours */
+  --lit: #f0893c;
+  --lit-soft: rgb(240 137 60 / 0.16);
+  --ok: #5fd08f;
+  --danger: #f0705e;
+
+  --icon: #b3b5bc;
+  --icon-faint: #7c7f88;
+
+  /* The solid button: white, with dark ink and a dark cell */
+  --solid: #fff;
+  --on-solid: #07080b;
+
+  /* Glass: only where something sits over the painting or floats */
+  --glass-bg: linear-gradient(180deg, rgb(18 19 30 / 0.36) 0%, rgb(8 9 14 / 0.74) 62%, rgb(8 9 14 / 0.8) 100%);
+  --glass-line: rgb(255 255 255 / 0.14);
+  --glass-blur: blur(30px) saturate(1.6);
+  --glass-shadow: inset 0 1px 0 rgb(255 255 255 / 0.07), 0 40px 90px rgb(0 0 0 / 0.55);
+  --scrim: rgb(2 3 6 / 0.62);
+
+  /* Browser surfaces */
+  --focus: rgb(243 244 246 / 0.6);
+  --selection: rgb(240 137 60 / 0.3);
+
+  /* Shape */
+  --r: 2px;
+  --r-lg: 4px;
+
+  /* Type */
+  --font: var(--font-geist), system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono: var(--font-geist-mono), ui-monospace, Consolas, monospace;
+
+  /* Layout */
+  --bar-h: 64px;
+  --wrap: 1200px;
+  --wrap-wide: 1344px;
+  --gutter: clamp(20px, 4vw, 48px);
+  --chat-w: 380px;
+  --tabbar-h: 64px;
+  --mhead-h: 52px;
+
+  /* Layers, lowest to highest */
+  --z-bar: 40;
+  --z-menu: 45;
+  --z-scrim: 60;
+  --z-chat: 65;
+
+  /* Motion. The same numbers live in components/motion/tokens.ts */
+  --t-fast: 140ms;
+  --t: 220ms;
+  --t-slow: 360ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-io: cubic-bezier(0.45, 0, 0.1, 1);
+}
+
+/* Phones: a lighter blur, and the phone header takes the bar's place */
+@media (max-width: 767px) {
+  :root {
+    --glass-blur: blur(18px) saturate(1.6);
+    --bar-h: calc(var(--mhead-h) + env(safe-area-inset-top));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --t-fast: 0ms;
+    --t: 0ms;
+    --t-slow: 0ms;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

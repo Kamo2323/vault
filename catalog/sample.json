@@ -1,0 +1,94 @@
+{
+  "version": 1,
+  "label": "Starter",
+  "generated_at": "2026-12-05T18:00:00.000Z",
+  "counts": { "website": 3, "image": 2, "repo": 1, "skill": 1 },
+  "items": [
+    {
+      "kind": "website",
+      "title": "Vercel",
+      "source_url": "https://vercel.com",
+      "summary": "A cloud platform for deploying web apps and sites",
+      "writeup": "Vercel builds and hosts web apps from a Git repository. Every push gets its own preview address. Merges to the main branch go to production.",
+      "body_md": "# Vercel\n\nVercel hosts frontend apps and serverless functions, with a preview deployment for every pull request.\n\n## Why it is here\n\nThe home page is a clear example of a type-led product site with tight spacing and strong contrast.",
+      "palette": ["#000000", "#ffffff", "#a1a1a1"],
+      "fonts": ["Geist"],
+      "layout_notes": "Centred hero with a large headline, product screenshots in a grid below, generous whitespace.",
+      "labels": ["Web design"]
+    },
+    {
+      "kind": "website",
+      "title": "Linear",
+      "source_url": "https://linear.app",
+      "summary": "Issue tracking and project planning for software teams",
+      "writeup": "Linear plans and tracks software work with issues, cycles and roadmaps. Most actions have a keyboard shortcut. The site pairs a near-black background with very precise type.",
+      "body_md": "",
+      "palette": ["#08090a", "#f7f8f8", "#5e6ad2"],
+      "fonts": ["Inter"],
+      "layout_notes": "Dark hero, product UI shown large, feature sections with short headings.",
+      "labels": ["Web design"]
+    },
+    {
+      "kind": "image",
+      "title": "The Great Wave off Kanagawa",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/a/a5/Tsunami_by_hokusai_19th_century.jpg",
+      "summary": "Woodblock print by Hokusai, about 1831",
+      "writeup": "A large wave curls over three boats with Mount Fuji in the background. It comes from the series Thirty-six Views of Mount Fuji. The scan on Wikimedia Commons is in the public domain.",
+      "body_md": "",
+      "palette": ["#1d3557", "#e9e2cf", "#a8a290"],
+      "fonts": [],
+      "layout_notes": "Strong diagonal composition with a limited palette of Prussian blue and off-white.",
+      "labels": [],
+      "set": "Public domain classics"
+    },
+    {
+      "kind": "image",
+      "title": "The Blue Marble",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/97/The_Earth_seen_from_Apollo_17.jpg/1280px-The_Earth_seen_from_Apollo_17.jpg",
+      "summary": "Photo of Earth taken by the Apollo 17 crew in 1972",
+      "writeup": "The full Earth seen from about 29,000 kilometres, with Africa, Arabia and the Antarctic ice cap visible. NASA released it into the public domain.",
+      "body_md": "",
+      "palette": [],
+      "fonts": [],
+      "layout_notes": "",
+      "labels": [],
+      "set": "Public domain classics"
+    },
+    {
+      "kind": "repo",
+      "title": "MCP servers",
+      "source_url": "https://github.com/modelcontextprotocol/servers",
+      "summary": "Reference implementations of Model Context Protocol servers",
+      "writeup": "The official collection of example MCP servers, such as filesystem, git, fetch and memory. Each folder is a small server that shows how to expose tools and resources to an MCP client.",
+      "body_md": "# MCP servers\n\nReference servers for the Model Context Protocol, maintained by the MCP project.",
+      "palette": [],
+      "fonts": [],
+      "layout_notes": "",
+      "labels": []
+    },
+    {
+      "kind": "website",
+      "title": "Gone site",
+      "source_url": "https://example.invalid/gone",
+      "summary": "A link that no longer resolves",
+      "writeup": "This entry points at a host that cannot exist. The importer skips it as a dead link.",
+      "body_md": "",
+      "palette": [],
+      "fonts": [],
+      "layout_notes": "",
+      "labels": []
+    },
+    {
+      "kind": "skill",
+      "title": "Local-only skill",
+      "source_url": null,
+      "summary": "A skill that only ever lived on one computer",
+      "writeup": "This entry has no public link. The importer skips it and counts it under No link.",
+      "body_md": "",
+      "palette": [],
+      "fonts": [],
+      "layout_notes": "",
+      "labels": []
+    }
+  ]
+}

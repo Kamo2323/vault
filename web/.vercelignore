@@ -1,0 +1,7 @@
+# Never upload local settings, local data or local build output to Vercel.
+.env*
+!.env.example
+.data
+.next
+node_modules
+tests

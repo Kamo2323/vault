@@ -1,0 +1,1518 @@
+/* The card system and the list pages built from it: Saved, Mine and their
+   kind pages (Search borrows the same grids; its own rules are in search.css).
+   X post and video cards are in media.css, labels in labels.css.
+   Dusk tokens only. See components/ui/README.md. */
+
+/* ---------- List pages ---------- */
+
+.lp {
+  padding-bottom: 96px;
+}
+
+/* A top-level page has no breadcrumb: its title sits where a kind page's title does */
+.ui-phead.lp-top {
+  padding-top: 52px;
+}
+
+/* The filter row under the header */
+.lp-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  margin: -4px 0 28px;
+}
+
+/* A section with a two-tone title and a line under it */
+.lp-sec {
+  margin-top: 80px;
+}
+
+.lp-sec__head {
+  margin-bottom: 28px;
+}
+
+.lp-sec__sub {
+  max-width: 68ch;
+  margin-top: 10px;
+  color: var(--ink-2);
+  font-size: 15px;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+/* A smaller section: a 20px subhead with a link at its end */
+.lp-sub {
+  margin-top: 48px;
+}
+
+.lp-sub__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.lp-sub__head .t-sub {
+  font-weight: 300;
+  letter-spacing: -0.02em;
+}
+
+.lp-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+@container main (max-width: 600px) {
+  .lp {
+    padding-bottom: 48px;
+  }
+  .ui-phead.lp-top {
+    padding-top: 30px;
+  }
+  .lp-bar {
+    margin-bottom: 22px;
+  }
+  .lp-sec {
+    margin-top: 56px;
+  }
+  .lp-sec__head {
+    margin-bottom: 22px;
+  }
+  .lp-sub {
+    margin-top: 40px;
+  }
+}
+
+/* ---------- Grids ---------- */
+
+.lp-grid {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+.lp-grid > * {
+  min-width: 0;
+}
+
+/* Wide cards: saved skills, repos, MCP servers; Mine repos */
+.lp-grid--cards {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* Screenshot and poster cards: websites, videos */
+.lp-grid--shots {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 36px 24px;
+}
+
+.lp-grid--reels {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* Compact tiles: Mine skills and MCP servers */
+.lp-grid--tiles {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+/* A strip of newly saved things */
+.lp-grid--strip {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 28px 16px;
+}
+
+/* Images keep their own shapes: a small wall (search results) */
+.lp-wall {
+  columns: 3;
+  column-gap: 24px;
+}
+
+.lp-wall > * {
+  margin: 0 0 24px;
+  break-inside: avoid;
+}
+
+@container main (max-width: 1000px) {
+  .lp-grid--shots {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .lp-grid--reels {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .lp-grid--strip {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  /* Whole rows only: ten things are two rows of five or two rows of four */
+  .lp-grid--strip > :nth-child(n + 9) {
+    display: none;
+  }
+}
+
+@container main (max-width: 900px) {
+  .lp-grid--tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .lp-wall {
+    columns: 2;
+  }
+}
+
+@container main (max-width: 860px) {
+  .lp-grid--cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@container main (max-width: 600px) {
+  .lp-grid--shots {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+  .lp-grid--tiles {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .lp-grid--strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px 12px;
+  }
+  .lp-grid--strip > :nth-child(n + 7) {
+    display: none;
+  }
+  .lp-grid--cards,
+  .lp-grid--reels {
+    gap: 12px;
+  }
+}
+
+@container main (max-width: 420px) {
+  .lp-wall {
+    columns: 1;
+  }
+}
+
+/* ---------- Covers ---------- */
+
+.cover {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--surface-2);
+}
+
+.cover > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Generated covers: a night field seeded by the item, its kind's glyph and its
+   title. The field is a size container, so the type follows the cover's own
+   width wherever it is used (a 200px card cover, a full-width video poster). */
+.gen {
+  position: absolute;
+  inset: 0;
+  container-type: inline-size;
+  overflow: hidden;
+  background: var(--gen-bg, var(--surface-2));
+}
+
+/* One soft light where the seed put it */
+.gen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(38% 52% at var(--gen-x, 78%) var(--gen-y, 24%), rgb(206 214 255 / 0.07), transparent 70%);
+  pointer-events: none;
+}
+
+.gen__kind {
+  position: absolute;
+  z-index: 1;
+  top: clamp(10px, 7cqi, 36px);
+  left: clamp(12px, 8cqi, 44px);
+  width: clamp(14px, 5.5cqi, 22px);
+  height: clamp(14px, 5.5cqi, 22px);
+  color: rgb(243 244 246 / 0.5);
+}
+
+.gen__title {
+  position: absolute;
+  z-index: 1;
+  right: clamp(12px, 8cqi, 44px);
+  bottom: clamp(10px, 6.5cqi, 36px);
+  left: clamp(12px, 8cqi, 44px);
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  color: rgb(243 244 246 / 0.92);
+  font-size: clamp(13px, 7.4cqi, 40px);
+  font-weight: 300;
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.gen__glyph {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  width: 42%;
+  height: 42%;
+  max-width: 28px;
+  max-height: 28px;
+  margin: auto;
+  color: rgb(243 244 246 / 0.6);
+}
+
+/* ---------- Shared card parts ---------- */
+
+/* The whole card is one link; anything else you can press sits above it */
+.stretch::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.stretch:focus-visible {
+  outline: none;
+}
+
+.stretch:focus-visible::after {
+  border-radius: var(--r);
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.lift {
+  position: relative;
+  z-index: 1;
+}
+
+/* "Copy for Claude" in a card's corner: there on hover and focus, always there on touch */
+.ui-btn.card-copy {
+  position: absolute;
+  z-index: 2;
+  top: 10px;
+  right: 10px;
+  border-color: var(--glass-line);
+  background: rgb(8 10 16 / 0.78);
+  opacity: 0;
+  transition:
+    opacity var(--t-fast) ease,
+    background-color var(--t-fast) ease,
+    border-color var(--t-fast) ease,
+    color var(--t-fast) ease,
+    translate var(--t-fast) var(--ease-out);
+}
+
+:is(.card, .shot, .feature):hover .card-copy,
+:is(.card, .shot):focus-within .card-copy,
+.card-copy[data-copied] {
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .ui-btn.card-copy:hover {
+    border-color: rgb(255 255 255 / 0.3);
+    background: rgb(8 10 16 / 0.92);
+  }
+}
+
+@media (hover: none) {
+  .ui-btn.card-copy {
+    opacity: 1;
+  }
+}
+
+/* His own note on a card */
+.card-note {
+  display: flex;
+  gap: 8px;
+  color: var(--ink-2);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.card-note svg {
+  flex: none;
+  width: 13px;
+  height: 13px;
+  margin-top: 3px;
+  color: var(--icon-faint);
+}
+
+.card-note span {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+/* ---------- Wide card: saved skills, repos, MCP servers; Mine repos ---------- */
+
+.card {
+  position: relative;
+  container: card / inline-size;
+  min-width: 0;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r);
+  background: var(--surface);
+  transition:
+    background-color var(--t-fast) ease,
+    border-color var(--t-fast) ease;
+}
+
+@media (hover: hover) {
+  .card:hover {
+    border-color: var(--line);
+    background: var(--surface-2);
+  }
+}
+
+.card__in {
+  display: grid;
+  grid-template-columns: 208px minmax(0, 1fr);
+  grid-template-rows: 1fr auto;
+  grid-template-areas:
+    'cover body'
+    'foot foot';
+  gap: 16px 20px;
+  height: 100%;
+  padding: 16px;
+}
+
+.card__cover {
+  grid-area: cover;
+  align-self: start;
+  height: auto;
+  aspect-ratio: 2 / 1;
+  border-radius: var(--r);
+}
+
+.card__cover::after,
+.shot__frame::after,
+.feature__img::after,
+.reel__poster::after,
+.ktile__shot::after,
+.ktile__sitethumb::after,
+.fcard__img::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1);
+  pointer-events: none;
+  transition: box-shadow var(--t-fast) ease;
+}
+
+.card__body {
+  grid-area: body;
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  min-width: 0;
+}
+
+.card__title {
+  overflow: hidden;
+  padding-right: 34px;
+  color: var(--ink);
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.card__desc {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  color: var(--ink-2);
+  font-size: 14px;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+.card__stack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.card__foot {
+  grid-area: foot;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  min-width: 0;
+  min-height: 36px;
+}
+
+.card__meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  color: var(--ink-3);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+.card__meta > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.card__meta svg {
+  flex: none;
+  width: 13px;
+  height: 13px;
+  color: var(--icon-faint);
+}
+
+.card__meta > .card__path {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 12px;
+  text-overflow: ellipsis;
+}
+
+.card__when {
+  flex: none;
+  color: var(--ink-3);
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+
+.card--repo .card__foot {
+  flex-wrap: nowrap;
+  min-height: 0;
+}
+
+/* A narrow card (a phone, a three-across grid): the cover goes on top */
+@container card (max-width: 440px) {
+  .card__in {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr auto;
+    grid-template-areas:
+      'cover'
+      'body'
+      'foot';
+    gap: 14px;
+  }
+  .card__title {
+    padding-right: 0;
+  }
+  /* The copy square sits in the cover's corner, as it does on a screenshot card */
+  .ui-btn.card-copy {
+    top: 24px;
+    right: 24px;
+  }
+}
+
+/* ---------- Image-led card: websites, images, sets, videos ---------- */
+
+.shot {
+  position: relative;
+  display: grid;
+  align-content: start;
+  min-width: 0;
+}
+
+.shot__frame {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--r);
+  background: var(--surface);
+}
+
+.shot--site .shot__frame {
+  aspect-ratio: 16 / 10;
+}
+
+.shot--site .cover > img {
+  object-position: top;
+}
+
+@media (hover: hover) {
+  .shot:hover .shot__frame::after,
+  .feature:hover .feature__img::after {
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.3);
+  }
+}
+
+.ui-btn.shot__copy {
+  top: 8px;
+  right: 8px;
+}
+
+.shot__cap {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+  margin-top: 12px;
+}
+
+.shot__title {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.shot--site .shot__title,
+.shot--video .shot__title {
+  font-size: 15px;
+}
+
+.shot__host {
+  margin-left: 8px;
+  color: var(--ink-3);
+  font-size: 12.5px;
+}
+
+.shot__site {
+  flex: none;
+  color: var(--ink-3);
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+
+.shot__meta {
+  margin-top: 3px;
+  overflow: hidden;
+  color: var(--ink-3);
+  font-size: 12.5px;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.shot__sub {
+  display: -webkit-box;
+  margin-top: 5px;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  color: var(--ink-2);
+  font-size: 13.5px;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+.shot .card-note {
+  margin-top: 6px;
+}
+
+.shot .labels {
+  margin-top: 10px;
+}
+
+/* ---------- Compact tile: Mine skills and MCP servers ---------- */
+
+.tile {
+  position: relative;
+  display: grid;
+  align-content: center;
+  gap: 3px;
+  min-width: 0;
+  min-height: 68px;
+  padding: 12px 54px 13px 16px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r);
+  background: var(--surface);
+  transition:
+    background-color var(--t-fast) ease,
+    border-color var(--t-fast) ease;
+}
+
+.tile__title {
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tile__desc {
+  overflow: hidden;
+  color: var(--ink-2);
+  font-size: 13px;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ui-btn.tile__copy {
+  position: absolute;
+  z-index: 2;
+  top: calc(50% - 16px);
+  right: 12px;
+  opacity: 0;
+  transition:
+    opacity var(--t-fast) ease,
+    background-color var(--t-fast) ease,
+    border-color var(--t-fast) ease,
+    color var(--t-fast) ease,
+    translate var(--t-fast) var(--ease-out);
+}
+
+.tile:hover .tile__copy,
+.tile:focus-within .tile__copy,
+.tile__copy[data-copied] {
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .tile:hover {
+    border-color: var(--line);
+    background: var(--surface-2);
+  }
+}
+
+/* On touch the tile is the tap target; the page header copies the list */
+@media (hover: none) {
+  .ui-btn.tile__copy {
+    display: none;
+  }
+  .tile {
+    padding-right: 16px;
+  }
+}
+
+/* ---------- Mine skills and MCP servers: search, source filter, groups ---------- */
+
+.skillbar {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  margin: -4px 0 4px;
+}
+
+.skillbar__search {
+  max-width: 420px;
+}
+
+.skillbar__sources {
+  justify-self: start;
+}
+
+.skillbar__none {
+  margin-top: 28px;
+  color: var(--ink-2);
+  font-size: 15px;
+}
+
+.sgroup {
+  margin-top: 18px;
+  scroll-margin-top: calc(var(--bar-h) + 8px);
+}
+
+/* The group's name stays under the top bar while its tiles scroll */
+.sgroup__head {
+  position: sticky;
+  z-index: 5;
+  top: var(--bar-h);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 36px;
+  margin: 0 -8px;
+  padding: 12px 8px;
+}
+
+/* Its backing, so the tiles pass under the name and not through it */
+.sgroup__head::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(var(--bg) 86%, transparent);
+}
+
+/* The first group starts on the painted band, where a backing would show as a
+   dark box. It stays put, unless the browser can tell when it is stuck: then
+   it sticks too, and gets its backing only while stuck. */
+.sgroup:first-of-type .sgroup__head {
+  position: relative;
+  top: auto;
+}
+
+.sgroup:first-of-type .sgroup__head::before {
+  opacity: 0;
+}
+
+@supports (container-type: scroll-state) {
+  .sgroup:first-of-type .sgroup__head {
+    position: sticky;
+    top: var(--bar-h);
+    container-type: scroll-state;
+  }
+  @container scroll-state(stuck: top) {
+    .sgroup:first-of-type .sgroup__head::before {
+      opacity: 1;
+    }
+  }
+}
+
+.sgroup__head .t-sub {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------- Reels ----------
+   A reel is a 9:16 frame. It stands whole, with what was said in it and the
+   things found in it beside it. */
+
+.reelbox {
+  container: reel / inline-size;
+  min-width: 0;
+}
+
+.reel {
+  position: relative;
+  display: grid;
+  grid-template-columns: 180px minmax(0, 1fr);
+  grid-template-rows: auto auto 1fr auto;
+  grid-template-areas:
+    'poster head'
+    'poster found'
+    'poster .'
+    'poster foot';
+  gap: 0 24px;
+  height: 100%;
+  padding: 16px 20px 16px 16px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r);
+  background: var(--surface);
+  transition:
+    background-color var(--t-fast) ease,
+    border-color var(--t-fast) ease;
+}
+
+@media (hover: hover) {
+  .reel:hover {
+    border-color: var(--line);
+    background: var(--surface-2);
+  }
+}
+
+.reel__poster {
+  grid-area: poster;
+  position: relative;
+  align-self: start;
+  overflow: hidden;
+  border-radius: var(--r);
+  aspect-ratio: 9 / 16;
+}
+
+.reel__head {
+  grid-area: head;
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  min-width: 0;
+  padding-top: 2px;
+}
+
+.reel__by {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.reel__creator {
+  color: var(--ink-2);
+  font-size: 13px;
+}
+
+.reel__title {
+  color: var(--ink);
+  font-size: 24px;
+  font-weight: 300;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.reel__said {
+  display: -webkit-box;
+  max-width: 58ch;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 6;
+  color: var(--ink-2);
+  font-size: 14px;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.reel__found {
+  grid-area: found;
+  display: grid;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.reel__label {
+  color: var(--ink-3);
+  font-size: 12.5px;
+}
+
+.reel__cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 8px;
+}
+
+.fcard {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  padding: 6px 12px 6px 6px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r);
+  background: var(--fill-1);
+  transition:
+    background-color var(--t-fast) ease,
+    border-color var(--t-fast) ease;
+}
+
+@media (hover: hover) {
+  .fcard:hover {
+    border-color: rgb(255 255 255 / 0.2);
+    background: var(--fill-3);
+  }
+}
+
+.fcard__img {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--r);
+  aspect-ratio: 8 / 5;
+}
+
+.fcard__img .cover > img {
+  object-position: top left;
+}
+
+.fcard__text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.fcard__kind {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink-3);
+  font-size: 12px;
+}
+
+.fcard__kind svg {
+  width: 12px;
+  height: 12px;
+  color: var(--icon-faint);
+}
+
+.fcard__title {
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 13.5px;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.reel__foot {
+  grid-area: foot;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding-top: 18px;
+}
+
+@container reel (max-width: 520px) {
+  .reel {
+    grid-template-columns: 104px minmax(0, 1fr);
+    grid-template-rows: auto auto auto;
+    grid-template-areas:
+      'poster head'
+      'found found'
+      'foot foot';
+    gap: 0 14px;
+    padding: 12px;
+  }
+  .reel__head {
+    gap: 8px;
+    padding-top: 0;
+  }
+  .reel__title {
+    font-size: 20px;
+  }
+  .reel__said {
+    -webkit-line-clamp: 5;
+    font-size: 13.5px;
+  }
+  .reel__found {
+    margin-top: 14px;
+  }
+  .reel__cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .reel__foot {
+    padding-top: 12px;
+  }
+}
+
+/* ---------- Kind tiles: the doorways on Saved and Mine ---------- */
+
+.kinds {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+/* Saved: Images takes two by two, Websites two across, the rest one each,
+   the Notebook the full width under them */
+.kinds--saved {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(172px, auto)) minmax(140px, auto) auto;
+}
+
+.kinds--saved > [data-kind='image'] {
+  grid-column: 1 / span 2;
+  grid-row: 1 / span 2;
+}
+
+.kinds--saved > [data-kind='website'] {
+  grid-column: 3 / span 2;
+  grid-row: 1;
+}
+
+.kinds--saved > .ktile--notebook {
+  grid-column: 1 / -1;
+}
+
+.kinds--mine {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+}
+
+.ktile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 18px 18px 16px 20px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r);
+  background: var(--surface);
+  transition:
+    background-color var(--t-fast) ease,
+    border-color var(--t-fast) ease;
+}
+
+@media (hover: hover) {
+  .ktile:hover {
+    border-color: var(--line);
+    background: var(--surface-2);
+  }
+  .ktile[data-empty]:hover {
+    background: var(--fill-1);
+  }
+}
+
+/* Nothing in it yet: drawn quietly, off the surface */
+.ktile[data-empty] {
+  background: none;
+}
+
+.ktile__none {
+  margin-top: auto;
+  padding-top: 16px;
+  color: var(--ink-3);
+  font-size: 12.5px;
+}
+
+.ktile__foot {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+  margin-top: auto;
+  padding-top: 16px;
+}
+
+.ktile__foot--row {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 16px;
+}
+
+.ktile__item {
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ktile--notebook .ktile__item {
+  color: var(--ink-2);
+}
+
+.ktile__meta {
+  color: var(--ink-3);
+  font-size: 12.5px;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+/* Images: the count large, the newest six beside it */
+.ktile--images {
+  flex-direction: row;
+  gap: 20px;
+}
+
+.ktile__lead {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.ktile__big {
+  margin-top: 22px;
+  font-size: 72px;
+  letter-spacing: -0.045em;
+}
+
+.ktile__line {
+  max-width: 26ch;
+  margin-top: 12px;
+  color: var(--ink-2);
+  font-size: 14px;
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+
+.ktile__labels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 16px;
+}
+
+.ktile__mosaic {
+  display: grid;
+  flex: none;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: minmax(0, 1fr);
+  gap: 6px;
+  width: 57%;
+}
+
+.ktile__mosaic[data-n='1'],
+.ktile__mosaic[data-n='2'] {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* The cells take the tile's height; the pictures never set it */
+.ktile__shot {
+  min-height: 0;
+  border-radius: var(--r);
+  contain: size;
+}
+
+/* Websites: the newest three, a thumbnail, the name and the line */
+.ktile__sites {
+  display: grid;
+  gap: 8px;
+  margin: auto 0 0;
+  padding: 14px 0 0;
+  list-style: none;
+}
+
+.ktile__site {
+  display: grid;
+  grid-template-columns: 44px auto minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.ktile__sitethumb {
+  position: relative;
+  width: 44px;
+  overflow: hidden;
+  border-radius: var(--r);
+  aspect-ratio: 16 / 10;
+}
+
+.ktile__sitethumb .cover > img {
+  object-position: top;
+}
+
+.ktile__sitename {
+  max-width: 200px;
+  overflow: hidden;
+  color: var(--ink);
+  text-overflow: ellipsis;
+}
+
+.ktile__siteline {
+  overflow: hidden;
+  color: var(--ink-3);
+  font-size: 13px;
+  text-overflow: ellipsis;
+}
+
+/* Mine: the newest as rows that open each one */
+.ktile--rows {
+  padding-bottom: 2px;
+}
+
+.ktile--rows .ui-kindhead {
+  padding-bottom: 16px;
+}
+
+.ktile__rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ktile__row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 44px;
+  border-top: 1px solid var(--line-2);
+  color: var(--ink);
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.ktile__rowname {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 62%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ktile__rowline {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--ink-3);
+  font-size: 13px;
+  text-overflow: ellipsis;
+}
+
+.ktile__row svg {
+  flex: none;
+  margin-left: auto;
+  color: var(--icon-faint);
+  transition:
+    translate var(--t) var(--ease-out),
+    color var(--t-fast) ease;
+}
+
+.ktile__row[data-more] {
+  color: var(--ink-2);
+}
+
+.ktile__row:focus-visible {
+  outline-offset: -2px;
+}
+
+@media (hover: hover) {
+  .ktile__row:hover {
+    color: var(--ink);
+  }
+  .ktile__row:hover svg {
+    translate: 2px 0;
+    color: var(--ink);
+  }
+}
+
+@container main (max-width: 900px) {
+  .kinds--saved {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: none;
+  }
+  .kinds--saved > .ktile {
+    min-height: 132px;
+  }
+  .kinds--saved > .ktile--notebook {
+    min-height: 0;
+  }
+  .kinds--saved > [data-kind='image'],
+  .kinds--saved > [data-kind='website'] {
+    grid-column: 1 / -1;
+    grid-row: auto;
+  }
+  .kinds--saved > .ktile--images {
+    min-height: 300px;
+  }
+  .kinds--mine {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@container main (max-width: 600px) {
+  .kinds {
+    gap: 12px;
+  }
+  .kinds--saved > .ktile {
+    min-height: 116px;
+  }
+  .kinds--saved > .ktile--notebook {
+    min-height: 0;
+  }
+  .ktile {
+    padding: 14px 14px 13px 16px;
+  }
+  .kinds--saved > .ktile--images {
+    gap: 14px;
+    min-height: 252px;
+  }
+  .ktile__big {
+    margin-top: 16px;
+    font-size: 56px;
+  }
+  .ktile__mosaic {
+    width: 50%;
+  }
+  .ktile__site {
+    grid-template-columns: 44px minmax(0, 1fr);
+  }
+  .ktile__siteline {
+    display: none;
+  }
+  .ktile__sitename {
+    max-width: none;
+  }
+  .ktile--rows {
+    padding-bottom: 2px;
+  }
+}
+
+/* ---------- The helper's status (Mine) ---------- */
+
+.helper {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  margin-top: 16px;
+  font-size: 14px;
+}
+
+.helper__state {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.helper__note {
+  color: var(--ink-2);
+  font-size: 13px;
+}
+
+/* ---------- A newly saved thing in a strip ---------- */
+
+.feature {
+  position: relative;
+  display: grid;
+  align-content: start;
+  min-width: 0;
+}
+
+.feature__img {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-radius: var(--r);
+  aspect-ratio: 222 / 146;
+}
+
+.feature__title {
+  margin-top: 10px;
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 13.5px;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.feature__meta {
+  margin-top: 2px;
+  overflow: hidden;
+  color: var(--ink-3);
+  font-size: 12.5px;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------- Select mode on Saved lists (SavedSelect.tsx) ---------- */
+
+/* Select sits at the end of the filter row */
+.lp-bar__select {
+  margin-left: auto;
+  flex: none;
+}
+
+/* Each card is wrapped; the wrapper and its inner box stretch the card to the
+   row's height, as the bare card did */
+.pick,
+.pick__in {
+  display: grid;
+  min-width: 0;
+}
+
+.pick {
+  position: relative;
+}
+
+/* While selecting, the whole card is one tick box */
+.pick__box {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  border-radius: var(--r-lg);
+  cursor: pointer;
+  outline-offset: 4px;
+}
+
+.pick__tick {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 1px solid rgb(255 255 255 / 0.55);
+  border-radius: var(--r);
+  background: rgb(8 10 16 / 0.62);
+  color: transparent;
+  transition:
+    background-color var(--t-fast) ease,
+    border-color var(--t-fast) ease,
+    color var(--t-fast) ease;
+}
+
+.pick__tick svg {
+  width: 15px;
+  height: 15px;
+  stroke-width: 2.25;
+}
+
+.pick-list[data-picking] .pick__in {
+  transition: opacity var(--t-fast) ease;
+}
+
+.pick-list[data-picking] .pick:not([data-picked]) .pick__in {
+  opacity: 0.72;
+}
+
+/* A ticked card: a white frame and a filled tick */
+.pick[data-picked]::after {
+  content: '';
+  position: absolute;
+  z-index: 2;
+  inset: -1px;
+  border: 1.5px solid var(--solid);
+  border-radius: var(--r-lg);
+  pointer-events: none;
+}
+
+.pick[data-picked] .pick__tick {
+  border-color: var(--solid);
+  background: var(--solid);
+  color: var(--on-solid);
+}
+
+@media (hover: hover) {
+  .pick__box:hover .pick__tick {
+    border-color: var(--solid);
+  }
+}
+
+@media (pointer: coarse) {
+  .pick__tick {
+    width: 28px;
+    height: 28px;
+  }
+}
+
+
+/* The corner copy squares step aside while ticking */
+.pick-list[data-picking] .pick__in .ui-btn[data-variant='icon'] {
+  visibility: hidden;
+}
+
+/* An item imported from someone else's catalog: a quiet credit line linking back */
+.credit {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+.credit__link {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: rgb(243 244 246 / 0.24);
+  text-underline-offset: 3px;
+}
+
+.credit__link:hover {
+  color: var(--ink);
+  text-decoration-color: currentColor;
+}
+
+.credit__link:focus-visible {
+  border-radius: 4px;
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}

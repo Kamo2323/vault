@@ -1,0 +1,18 @@
+/* Order matters: tokens, then the reset and browser surfaces, then the Dusk
+   primitives and the shell, then the page areas. The last seven were one file
+   (additions.css) and still rely on coming after items.css. */
+@import '../styles/tokens.css';
+@import '../styles/base.css';
+@import '../styles/ui.css';
+@import '../styles/shell.css';
+@import '../styles/items.css';
+@import '../styles/item-page.css';
+@import '../styles/chat.css';
+@import '../styles/auth.css';
+@import '../styles/labels.css';
+@import '../styles/images.css';
+@import '../styles/media.css';
+@import '../styles/notebook.css';
+@import '../styles/search.css';
+@import '../styles/home.css';
+@import '../styles/devices.css';

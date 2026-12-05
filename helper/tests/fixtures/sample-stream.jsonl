@@ -1,0 +1,2 @@
+{"type":"assistant","message":{"content":[{"type":"tool_use","name":"WebFetch","input":{"url":"https://example.com/readme"}},{"type":"tool_use","name":"WebSearch","input":{"query":"diagram skill"}},{"type":"tool_use","name":"Read","input":{"file_path":"C:/work/screenshot.png"}}]}}
+{"type":"result","subtype":"success","result":"Done","structured_output":{"title":"Example"},"usage":{"input_tokens":12,"cache_creation_input_tokens":2,"cache_read_input_tokens":30,"output_tokens":8},"total_cost_usd":0.012}

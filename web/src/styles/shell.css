@@ -1,0 +1,643 @@
+/* ---------- The signed-in shell ----------
+   768px and up: a fixed glass top bar, the page under it, and the chat when it
+   is open (docked beside the page from 1280px, slid over it below that).
+   Below 768px: a slim header, the page, and a glass tab bar. */
+
+.app {
+  min-height: 100dvh;
+}
+
+/* The page area. It starts at the very top of the window, so a painting can
+   run up behind the top bar; the bar's height is padded off the content.
+   It is the containing block and the stacking context for <DuskArt>, and the
+   container the pages' @container main queries measure. */
+.main {
+  position: relative;
+  isolation: isolate;
+  container: main / inline-size;
+  min-width: 0;
+  min-height: 100dvh;
+  padding-top: var(--bar-h);
+  transition: margin-right var(--t-slow) var(--ease-out);
+}
+
+@media (min-width: 1280px) {
+  .app[data-chat='open'] .main {
+    margin-right: var(--chat-w);
+  }
+}
+
+/* The first stop for the keyboard: past the bar, into the page */
+.skip {
+  position: fixed;
+  z-index: calc(var(--z-chat) + 1);
+  top: 14px;
+  left: var(--gutter);
+  display: flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: var(--r);
+  background: var(--solid);
+  color: var(--on-solid);
+  font-size: 14px;
+  font-weight: 500;
+  translate: 0 -80px;
+}
+
+.skip:focus-visible {
+  translate: 0 0;
+  outline-color: var(--on-solid);
+  outline-offset: -4px;
+}
+
+.main:focus {
+  outline: none;
+}
+
+/* ---------- Page wraps ----------
+   Every page puts its content in one of these. .wrap is 1200px for reading
+   pages, .wrap--wide is 1344px for image-led lists; both keep the gutter. */
+
+.wrap {
+  width: 100%;
+  max-width: calc(var(--wrap) + 2 * var(--gutter));
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.wrap--wide {
+  max-width: calc(var(--wrap-wide) + 2 * var(--gutter));
+}
+
+/* ---------- The painting ---------- */
+
+.dusk-art {
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  right: 0;
+  left: 0;
+  overflow: hidden;
+  background: linear-gradient(180deg, #03050a 0%, #070b18 46%, var(--bg) 100%);
+  pointer-events: none;
+}
+
+.dusk-art[data-variant='foot'] {
+  top: auto;
+  bottom: 0;
+  background: none;
+}
+
+.dusk-art[data-variant='auth'] {
+  bottom: 0;
+}
+
+/* Painted off screen, then shown: the finished picture fades in over the night sky behind it */
+.dusk-art__stack {
+  position: absolute;
+  top: 0;
+  opacity: 0;
+  transition: opacity var(--t-slow) ease;
+}
+
+.dusk-art[data-ready] .dusk-art__stack {
+  opacity: 1;
+}
+
+.dusk-art__layer {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Every painting sinks into the page at its foot */
+.dusk-art::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 360px;
+  background: linear-gradient(180deg, rgb(5 6 8 / 0) 0%, rgb(5 6 8 / 0.72) 52%, var(--bg) 92%);
+}
+
+.dusk-art[data-variant='band']::after {
+  height: 230px;
+  background: linear-gradient(180deg, rgb(5 6 8 / 0) 0%, rgb(5 6 8 / 0.74) 58%, var(--bg) 96%);
+}
+
+/* The second painting rises out of the page above it, and stays a little open at the foot */
+.dusk-art[data-variant='foot']::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 560px;
+  background: linear-gradient(180deg, var(--bg) 0%, rgb(5 6 8 / 0.86) 34%, rgb(5 6 8 / 0) 100%);
+}
+
+.dusk-art[data-variant='foot']::after {
+  height: 190px;
+  background: linear-gradient(180deg, rgb(5 6 8 / 0) 0%, rgb(5 6 8 / 0.72) 100%);
+}
+
+.dusk-art[data-variant='auth']::after {
+  height: 46%;
+  background: linear-gradient(180deg, rgb(5 6 8 / 0) 0%, rgb(5 6 8 / 0.78) 100%);
+}
+
+/* ---------- The living painting (Home hero) ----------
+   LivingDusk: the hero painting with parts that move. Its three layer groups
+   carry the .dusk-art__layer classes; inside each, a box takes the lean. */
+
+.dusk-live__box {
+  position: absolute;
+  inset: 0;
+}
+
+/* Each canvas is cut to the band it is seen in; its top and height are set inline */
+.dusk-live__canvas {
+  position: absolute;
+  left: 0;
+  display: block;
+  width: 100%;
+}
+
+.dusk-live__stars {
+  position: absolute;
+  top: 0;
+  display: block;
+}
+
+.dusk-live__strip {
+  position: absolute;
+  will-change: transform;
+}
+
+.dusk-live__strip canvas {
+  position: absolute;
+  top: 0;
+  display: block;
+}
+
+/* The extra light over the horizon; the two parts breathe at different rates */
+.dusk-live__glow {
+  position: absolute;
+  width: 0;
+  height: 0;
+  transition: opacity var(--t-slow) ease;
+}
+
+.dusk-live__glow-wide,
+.dusk-live__glow-core {
+  position: absolute;
+  opacity: 0;
+}
+
+.dusk-live__glow-wide {
+  top: -231px;
+  left: -680px;
+  width: 1360px;
+  height: 462px;
+  background: radial-gradient(closest-side, rgb(255 170 90 / 0.6) 0%, rgb(240 120 72 / 0.26) 35%, rgb(180 70 90 / 0) 100%);
+}
+
+.dusk-live__glow-core {
+  top: -42px;
+  left: -260px;
+  width: 520px;
+  height: 84px;
+  background: radial-gradient(closest-side, rgb(255 232 178 / 0.7) 0%, rgb(255 190 110 / 0.28) 50%, rgb(255 170 90 / 0) 100%);
+}
+
+.dusk-live__vignette {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+}
+
+/* Carries the mid ridge's flat fill from the end of its canvas to the foot */
+.dusk-live__skirt {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+}
+
+/* Mist thins out toward the sides, so it never arrives or leaves at an edge */
+.dusk-live__mist {
+  position: absolute;
+  inset: 0;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 16%, #000 84%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 16%, #000 84%, transparent 100%);
+  transition: opacity var(--t-slow) ease;
+}
+
+/* ---------- Top bar ---------- */
+
+/* Sits at the top of the document; once it scrolls out, the bar darkens */
+.bar-sentinel {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 24px;
+  pointer-events: none;
+}
+
+.bar,
+.mhead {
+  position: fixed;
+  z-index: var(--z-bar);
+  top: 0;
+  right: 0;
+  left: 0;
+  height: var(--bar-h);
+  box-shadow: inset 0 -1px 0 var(--line);
+}
+
+/* The glass is on a layer of its own rather than on the bar: a blur on the
+   bar itself would stop the menus under it from blurring the page */
+.bar::before,
+.mhead::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(180deg, rgb(4 5 10 / 0.62) 0%, rgb(4 5 10 / 0.3) 100%);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
+.bar::after,
+.mhead::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 1px;
+  z-index: -1;
+  background: rgb(5 6 8 / 0.8);
+  opacity: 0;
+  transition: opacity var(--t) ease;
+}
+
+.bar[data-scrolled]::after {
+  opacity: 1;
+}
+
+.bar {
+  --bar-link-h: 32px;
+}
+
+.bar__in {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  padding: 0 var(--gutter);
+}
+
+.bar__word {
+  flex: none;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  white-space: nowrap;
+}
+
+.bar__nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 44px;
+}
+
+.bar__menu {
+  position: relative;
+  display: flex;
+}
+
+.bar__link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: var(--bar-link-h);
+  padding: 0 10px;
+  border-radius: var(--r);
+  color: var(--ink-2);
+  font-size: 14px;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--t-fast) ease;
+}
+
+.bar__link:hover,
+.bar__link[aria-expanded='true'],
+.bar__link[data-active] {
+  color: var(--ink);
+}
+
+/* The current section: a white hairline on the bar's own foot line */
+.bar__link[data-active]::after {
+  content: '';
+  position: absolute;
+  right: 10px;
+  bottom: calc((var(--bar-h) - var(--bar-link-h)) / -2);
+  left: 10px;
+  height: 1px;
+  background: var(--ink);
+}
+
+.bar__chev {
+  color: currentColor;
+  opacity: 0.6;
+  transition: rotate var(--t) var(--ease-out);
+}
+
+.bar__link[aria-expanded='true'] .bar__chev {
+  rotate: 180deg;
+}
+
+/* The menu hangs just under the bar, not under the word */
+.bar__pop {
+  top: calc(100% + (var(--bar-h) - var(--bar-link-h)) / 2 + 8px);
+  left: -6px;
+  min-width: 248px;
+}
+
+.bar__pop:focus {
+  outline: none;
+}
+
+/* Keeps the menu open while the pointer crosses from the word to it */
+.bar__pop::before {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  left: 0;
+  height: 28px;
+}
+
+.bar__pop-all {
+  color: var(--ink);
+}
+
+.bar__pop-all .ui-pop__end {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.bar__end {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+  padding-left: 16px;
+}
+
+/* The search field in the bar is a way to the Search page, not an input */
+.bar__search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 248px;
+  height: 36px;
+  padding: 0 8px 0 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: rgb(8 10 16 / 0.36);
+  color: var(--ink-2);
+  font-size: 14px;
+  line-height: 1;
+  white-space: nowrap;
+  transition:
+    background-color var(--t-fast) ease,
+    border-color var(--t-fast) ease,
+    color var(--t-fast) ease;
+}
+
+.bar__search svg {
+  color: var(--icon-faint);
+  transition: color var(--t-fast) ease;
+}
+
+.bar__search-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bar__search:hover,
+.bar__search[data-active] {
+  border-color: rgb(255 255 255 / 0.2);
+  background: rgb(8 10 16 / 0.56);
+  color: var(--ink);
+}
+
+.bar__search:hover svg,
+.bar__search[data-active] svg {
+  color: var(--icon);
+}
+
+.bar .bar__devices {
+  --btn-h: 36px;
+  background: rgb(8 10 16 / 0.36);
+}
+
+/* A job is running: the lit dot sits on the button's corner */
+.bar__busy,
+.tab__busy {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+}
+
+.mhead {
+  display: none;
+}
+
+/* The tab bar is the phone's; hidden everywhere else */
+.tabbar {
+  display: none;
+}
+
+@media (max-width: 1179px) {
+  .bar__search {
+    width: 224px;
+  }
+  .bar__nav {
+    margin-left: 32px;
+  }
+}
+
+/* Touch (a tablet): the bar's controls grow to 44px */
+@media (pointer: coarse) {
+  .bar {
+    --bar-link-h: 44px;
+  }
+  .bar .bar__devices {
+    --btn-h: 44px;
+  }
+  .bar__search {
+    height: 44px;
+  }
+}
+
+/* Below 1024px the nav collapses: Notebook is reached through the Saved menu,
+   and the search field becomes an icon button */
+@media (max-width: 1023px) {
+  .bar__nav {
+    gap: 2px;
+    margin-left: 24px;
+  }
+
+  .bar__link--notebook {
+    display: none;
+  }
+
+  .bar__link[data-active-narrow] {
+    color: var(--ink);
+  }
+
+  .bar__link[data-active-narrow]::after {
+    content: '';
+    position: absolute;
+    right: 10px;
+    bottom: calc((var(--bar-h) - var(--bar-link-h)) / -2);
+    left: 10px;
+    height: 1px;
+    background: var(--ink);
+  }
+
+  .bar__search {
+    justify-content: center;
+    width: 36px;
+    padding: 0;
+  }
+
+  @media (pointer: coarse) {
+    .bar__search {
+      width: 44px;
+    }
+  }
+
+  .bar__search-text,
+  .bar__search-keys {
+    display: none;
+  }
+}
+
+/* ---------- Phone: header + tab bar ---------- */
+
+@media (max-width: 767px) {
+  .bar,
+  .bar-sentinel {
+    display: none;
+  }
+
+  .main {
+    padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
+  }
+
+  .mhead {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: env(safe-area-inset-top) 6px 0 var(--gutter);
+  }
+
+  .mhead::after {
+    opacity: 0.55;
+  }
+
+  .mhead .mhead__devices {
+    --btn-h: 44px;
+    border-color: transparent;
+    background: none;
+    color: var(--icon);
+  }
+
+  .tabbar {
+    position: fixed;
+    z-index: var(--z-bar);
+    right: 0;
+    bottom: 0;
+    left: 0;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    height: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
+    padding: 0 6px env(safe-area-inset-bottom);
+    background: linear-gradient(180deg, rgb(12 13 20 / 0.72) 0%, rgb(6 7 11 / 0.9) 100%);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+    box-shadow: inset 0 1px 0 var(--glass-line);
+  }
+
+  .tab {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 5px;
+    min-height: 44px;
+    color: var(--ink-2);
+    font-size: 11px;
+    line-height: 1;
+    transition: color var(--t-fast) ease;
+  }
+
+  .tab svg {
+    width: 20px;
+    height: 20px;
+    color: var(--icon-faint);
+    transition: color var(--t-fast) ease;
+  }
+
+  .tab[data-active] {
+    color: var(--ink);
+  }
+
+  .tab[data-active] svg {
+    color: var(--ink);
+  }
+
+  /* The current tab carries the same white hairline as the bar's current section */
+  .tab[data-active]::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 26%;
+    left: 26%;
+    height: 1px;
+    background: var(--ink);
+  }
+
+  /* Add: the white cell of the signature button, small */
+  .tab__add {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 22px;
+    border-radius: var(--r);
+    background: var(--solid);
+  }
+
+  .tab .tab__add svg,
+  .tab[data-active] .tab__add svg {
+    width: 16px;
+    height: 16px;
+    stroke-width: 2;
+    color: var(--on-solid);
+  }
+}

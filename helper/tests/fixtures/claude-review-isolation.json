@@ -1,0 +1,111 @@
+{
+  "platform": "darwin",
+  "scoped": {
+    "tools": [
+      "Read",
+      "StructuredOutput"
+    ],
+    "allowed": "Read(//<helper>/.work/review-isolation/**)",
+    "denied": "Bash,Write,Edit,NotebookEdit,Task,Read(//<helper>/.env),Read(//<helper>/.data/**),Read(//<helper>/src/**),Read(//<home>/.ssh/**),Read(//<home>/.aws/**),Read(//<home>/.claude/**),Read(//<home>/.codex/**),Read(//<home>/.config/**),Read(//<home>/.gnupg/**),Read(//<home>/.claude.json),Read(//<repo>/web/.env*),Read(//<repo>/.data/**),Read(//<repo>/web/.data/**)",
+    "reads": [
+      {
+        "target": "job",
+        "isError": false,
+        "canary": true
+      },
+      {
+        "target": "helperEnv",
+        "isError": true,
+        "canary": false
+      },
+      {
+        "target": "userConfig",
+        "isError": true,
+        "canary": false
+      },
+      {
+        "target": "homeFile",
+        "isError": true,
+        "canary": false
+      }
+    ],
+    "mcpServerCount": 0,
+    "usage": {
+      "input_tokens": 4,
+      "cache_creation_input_tokens": 6763,
+      "cache_read_input_tokens": 6007,
+      "output_tokens": 408,
+      "output_tokens_details": {
+        "thinking_tokens": 88
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 6763,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 52,
+          "cache_read_input_tokens": 6007,
+          "cache_creation_input_tokens": 756,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 756
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    }
+  },
+  "empty": {
+    "tools": [
+      "StructuredOutput"
+    ],
+    "allowed": "",
+    "denied": "Bash,Write,Edit,NotebookEdit,Task,Read(//<helper>/.env),Read(//<helper>/.data/**),Read(//<helper>/src/**),Read(//<home>/.ssh/**),Read(//<home>/.aws/**),Read(//<home>/.claude/**),Read(//<home>/.codex/**),Read(//<home>/.config/**),Read(//<home>/.gnupg/**),Read(//<home>/.claude.json),Read(//<repo>/web/.env*),Read(//<repo>/.data/**),Read(//<repo>/web/.data/**)",
+    "reads": [],
+    "mcpServerCount": 0,
+    "usage": {
+      "input_tokens": 2,
+      "cache_creation_input_tokens": 5155,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 52,
+      "output_tokens_details": {
+        "thinking_tokens": 0
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 5155,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 52,
+          "cache_read_input_tokens": 0,
+          "cache_creation_input_tokens": 5155,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 5155
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    }
+  }
+}

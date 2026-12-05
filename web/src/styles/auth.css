@@ -1,0 +1,197 @@
+/* ---------- Outside the shell: sign in, set up, not found ----------
+   The painting fills the window (<DuskArt variant="auth">); the content sits
+   over its sky. The stage is the painting's containing block. */
+
+.auth {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  padding: calc(32px + env(safe-area-inset-top)) 16px calc(32px + env(safe-area-inset-bottom));
+}
+
+/* ----- The glass card ----- */
+
+.auth__card {
+  display: grid;
+  gap: 22px;
+  width: min(420px, 100%);
+  padding: 34px 32px 24px;
+  /* The one entrance outside Home: the card fades and rises once */
+  animation: rise var(--t-slow) var(--ease-out) both;
+}
+
+.auth__title {
+  color: var(--ink);
+  font-size: 32px;
+  font-weight: 300;
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+
+/* On glass over the painting the quiet text is --ink-2, never --ink-3 */
+.auth__sub {
+  color: var(--ink-2);
+  font-size: 15px;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.auth__title + .auth__sub {
+  margin-top: -10px;
+}
+
+.auth__sub b {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.auth__sub code {
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 0.9em;
+}
+
+.auth__form {
+  display: grid;
+  gap: 14px;
+}
+
+/* The card's main button: the signature button, a step taller than in a toolbar */
+.auth__go {
+  --btn-h: 44px;
+  padding-left: 16px;
+  font-size: 15px;
+}
+
+.auth__card .ui-field__box {
+  height: 44px;
+}
+
+.auth__hint {
+  margin-top: -4px;
+  color: var(--ink-2);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+.auth__error {
+  color: var(--danger);
+  font-size: 13.5px;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+.auth__wait {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  color: var(--ink-2);
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+
+.auth__wait .ui-dot {
+  margin-top: 7px;
+}
+
+/* The way to the other step, under a hairline */
+.auth__alt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  color: var(--ink-2);
+  font-size: 13.5px;
+}
+
+.auth__alt .ui-btn {
+  color: var(--ink);
+  font-size: 13.5px;
+}
+
+@media (pointer: fine) {
+  .auth__alt .ui-btn {
+    --btn-h: 30px;
+  }
+}
+
+/* The code another device approves: set large, in two groups of three */
+.code-big {
+  display: flex;
+  justify-content: center;
+  gap: 0.14em;
+  padding: 20px 0 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--fill-2);
+  color: var(--ink);
+  font-size: clamp(34px, 11vw, 44px);
+  font-weight: 300;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.code-big span:nth-child(3) {
+  margin-right: 0.4em;
+}
+
+/* The setup code from the helper */
+.auth__card .auth__code .ui-field__box {
+  height: 52px;
+}
+
+.auth__code .ui-field__input,
+.auth__code .ui-field__input::placeholder {
+  font-family: var(--mono);
+  font-size: 20px;
+  letter-spacing: 0.14em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+@media (max-width: 480px) {
+  .auth__card {
+    padding: 28px 22px 20px;
+  }
+  .auth__title {
+    font-size: 30px;
+  }
+}
+
+/* ----- Not found: a two-tone line over the sky, and the way home ----- */
+
+/* It also carries .wrap, so that inside the shell the page gets no padding of its own */
+.lost {
+  display: grid;
+  justify-items: center;
+  gap: 28px;
+  max-width: calc(860px + 2 * var(--gutter));
+  /* Lifted above the middle: both tones stay on the dark of the sky, clear of the last light */
+  margin-bottom: 22vh;
+  text-align: center;
+}
+
+/* A missing item is reported inside the signed-in shell. There the page area is
+   the painting's frame, so it runs up behind the top bar like every other painting. */
+.main .auth {
+  position: static;
+  isolation: auto;
+  min-height: calc(100dvh - var(--bar-h));
+  padding-top: 32px;
+}
+
+@media (max-width: 767px) {
+  .main .auth {
+    min-height: calc(100dvh - var(--bar-h) - var(--tabbar-h) - env(safe-area-inset-bottom));
+    padding-bottom: 32px;
+  }
+}
+
+.lost__title {
+  text-wrap: balance;
+}

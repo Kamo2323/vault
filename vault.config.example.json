@@ -1,0 +1,18 @@
+{
+  "ownerName": "Ana",
+  "vaultName": "Ana's Vault",
+  "timeZone": "Europe/Lisbon",
+  "kinds": [
+    "skill",
+    "repo",
+    "mcp",
+    "website",
+    "image",
+    "video",
+    "reel",
+    "post",
+    "notebook"
+  ],
+  "importMine": true,
+  "signIn": false
+}

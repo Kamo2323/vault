@@ -1,0 +1,1201 @@
+/* ---------- Item page (/item/[id]) ----------
+   Top to bottom: the media, the breadcrumb and title, the one-line summary, the
+   source and dates, the actions, then the write-up as a reading column with the
+   facts (palette, fonts, labels, note, details) beside it at 1100px and up.
+   No painted band on a detail page. Classes here are prefixed ip-, plus ledit
+   (label editor), note-editor, pshot (phone shot), vp (video player), confirm
+   and prose (the Markdown body). */
+
+.ip {
+  /* The right-hand column, the space between the columns, the reading width,
+     and how tall the leading picture may stand */
+  --ip-side: clamp(272px, 29cqi, 340px);
+  --ip-gap: clamp(32px, 5cqi, 64px);
+  --ip-measure: 500px;
+  --ip-lead-h: min(78vh, 860px);
+  padding-top: 28px;
+  padding-bottom: clamp(56px, 8cqi, 96px);
+}
+
+/* ---------- The media that leads ---------- */
+
+.ip-lead {
+  position: relative;
+  display: block;
+  width: 100%;
+  margin: 0;
+  overflow: hidden;
+  border-radius: var(--r);
+  background: var(--surface);
+}
+
+/* The hairline inside the picture's edge, above whatever fills the frame */
+.ip-lead::after,
+.pshot::after,
+.ip-photos__cell::after,
+.ip-set__link::after {
+  content: '';
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px var(--line);
+  pointer-events: none;
+}
+
+.ip-lead .cover,
+.ip-photos__cell .cover,
+.ip-set__link[data-sized] .cover {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+  background: none;
+}
+
+.ip-lead .cover > img,
+.ip-photos__cell .cover > img,
+.ip-set__link[data-sized] .cover > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* A picture that knows its size: as wide as the page allows, never taller than the window */
+.ip-lead[data-fit='ratio'] {
+  width: min(100%, calc(var(--ip-lead-h) * var(--ar)));
+  aspect-ratio: var(--ar);
+}
+
+/* A picture of unknown size takes its own shape once it loads */
+.ip-lead[data-fit='auto'] {
+  width: fit-content;
+  max-width: 100%;
+  min-height: 120px;
+}
+
+.ip-lead[data-fit='auto'] .cover {
+  position: static;
+  width: auto;
+  height: auto;
+}
+
+.ip-lead[data-fit='auto'] .cover > img {
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: var(--ip-lead-h);
+  object-fit: contain;
+}
+
+/* ...and if it never loads, the generated cover gets a frame to sit in */
+.ip-lead[data-fit='auto']:has(.gen) {
+  width: min(100%, 560px);
+  aspect-ratio: 2 / 1;
+}
+
+.ip-lead[data-fit='auto']:has(.gen) .cover {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+}
+
+/* A website's desktop shot: read from the top, like the page itself */
+.ip-lead[data-fit='shot'] {
+  width: min(100%, calc(var(--ip-lead-h) * var(--ar, 1.6)));
+  aspect-ratio: var(--ar, 1.6);
+}
+
+.ip-lead[data-fit='shot'] .cover > img,
+.ip-lead[data-fit='fill'] .cover > img {
+  object-position: top;
+}
+
+/* Desktop and phone side by side: the phone sets the height, the desktop shot fills it */
+.ip-shots {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(168px, 21.4%, 236px);
+  align-items: stretch;
+  gap: clamp(12px, 2cqi, 24px);
+}
+
+.ip-lead[data-fit='fill'] {
+  min-height: 0;
+}
+
+.pshot {
+  position: relative;
+  margin: 0;
+  overflow: hidden;
+  border-radius: var(--r);
+  background: var(--surface);
+  aspect-ratio: 390 / 844;
+}
+
+.pshot img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+
+@container main (max-width: 640px) {
+  .ip-shots {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ip-lead[data-fit='fill'] {
+    aspect-ratio: var(--ar, 1.6);
+  }
+  .pshot {
+    width: min(56%, 220px);
+  }
+}
+
+/* A reel's 9:16 frame, whole */
+.ip-lead[data-fit='poster'] {
+  width: min(58%, 240px);
+  aspect-ratio: 9 / 16;
+}
+
+/* Skills, repos and MCP servers: a 2:1 card, shown whole. A real GitHub card
+   runs the width of the reading column; a generated one stays a cover plate. */
+.ip-lead[data-fit='card'] {
+  width: min(100%, 720px);
+  aspect-ratio: 2 / 1;
+}
+
+.ip-lead[data-fit='card'][data-generated] {
+  width: min(100%, 420px);
+}
+
+@media (min-width: 1100px) {
+  .ip-lead[data-fit='card']:not([data-generated]) {
+    width: calc(100% - var(--ip-side) - var(--ip-gap));
+  }
+}
+
+/* What was filed from an X post */
+.ip-pmedia {
+  display: grid;
+  justify-items: start;
+  gap: 14px;
+}
+
+.ip-pmedia__block {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  width: 100%;
+}
+
+.ip-photos {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+}
+
+/* Photos in a row share one height: each grows by its own shape */
+.ip-photos__row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  max-width: calc(var(--ip-lead-h) * var(--sum) + var(--gaps) * 8px);
+}
+
+.ip-photos__cell {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: var(--r);
+  background: var(--surface);
+}
+
+.ip-photos__spare {
+  flex: 1 1 0;
+}
+
+@container main (max-width: 560px) {
+  .ip-photos__row {
+    flex-direction: column;
+    align-items: stretch;
+    max-width: none;
+  }
+  .ip-photos__cell {
+    flex: none;
+  }
+  .ip-photos__spare {
+    display: none;
+  }
+}
+
+.ip-pmedia__set {
+  color: var(--ink-2);
+  font-size: 13.5px;
+}
+
+.ip-lead:is(a),
+.ip-photos__cell,
+.ip-set__link {
+  transition: opacity var(--t-fast) ease;
+}
+
+@media (hover: hover) {
+  .ip-lead:is(a):hover,
+  .ip-photos__cell:hover,
+  .ip-set__link:hover {
+    opacity: 0.86;
+  }
+}
+
+/* ---------- Header ---------- */
+
+.ip-top > * + .ip-head {
+  margin-top: 28px;
+}
+
+.ip-head {
+  min-width: 0;
+}
+
+/* A long title is not printed twice in full: the crumb gives way */
+.ip-crumbs {
+  flex-wrap: nowrap;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.ip-crumbs > * {
+  flex: none;
+}
+
+.ip-crumbs > [aria-current='page'] {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ip-title {
+  max-width: 24em;
+  margin-top: 6px;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.ip-line {
+  max-width: 68ch;
+  margin-top: 10px;
+  color: var(--ink-2);
+  font-size: 15px;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.ip-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 18px;
+}
+
+.ip-meta:empty {
+  display: none;
+}
+
+/* Tags may be long (a creator, a label): they give way before the row overflows */
+.ip-meta .ui-tag,
+.ip-tags .ui-tag,
+.ledit .ui-tag {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.ip-meta .ui-tag > span,
+.ip-tags .ui-tag > span,
+.ledit .ui-tag > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ip-meta__when {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 6px;
+  color: var(--ink-3);
+  font-size: 12.5px;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.ip-meta__when:first-child {
+  margin-left: 0;
+}
+
+.ip-meta__when svg {
+  width: 13px;
+  height: 13px;
+  color: var(--icon-faint);
+}
+
+.ip-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 22px;
+}
+
+.ip-remove {
+  margin-left: 8px;
+}
+
+/* "Remove it from the vault?" with its two answers. Also used by the image set's "Undo group". */
+.confirm {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  margin-left: 8px;
+  color: var(--ink);
+  font-size: 13.5px;
+  line-height: 1.4;
+}
+
+.ip-error {
+  color: var(--danger);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+/* A reel: the poster stands beside the header */
+@container main (min-width: 720px) {
+  .ip-top[data-beside] {
+    display: grid;
+    grid-template-columns: clamp(200px, 24cqi, 280px) minmax(0, 1fr);
+    align-items: end;
+    gap: clamp(28px, 4cqi, 48px);
+  }
+  .ip-top[data-beside] .ip-lead {
+    width: 100%;
+  }
+  .ip-top[data-beside] .ip-head {
+    margin-top: 0;
+  }
+}
+
+/* ---------- An image set's images ---------- */
+
+.ip-set {
+  margin-top: 40px;
+}
+
+.ip-set .ip-sub {
+  margin-bottom: 14px;
+}
+
+.ip-set__wall {
+  columns: 2;
+  column-gap: 24px;
+}
+
+@container main (max-width: 640px) {
+  .ip-set__wall {
+    columns: 1;
+  }
+}
+
+.ip-set__item {
+  margin: 0 0 24px;
+  break-inside: avoid;
+}
+
+.ip-set__link {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-radius: var(--r);
+  background: var(--surface);
+}
+
+.ip-set__link:not([data-sized]) .cover,
+.ip-set__link:not([data-sized]) .cover > img {
+  height: auto;
+}
+
+.ip-set__cap {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 36px;
+  padding-top: 8px;
+  color: var(--ink);
+  font-size: 14px;
+}
+
+.ip-set__cap > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ip-set__cap > button {
+  flex: none;
+}
+
+/* ---------- Body and the right-hand column ---------- */
+
+.ip-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 44px;
+  margin-top: 36px;
+  padding-top: 32px;
+  border-top: 1px solid var(--line);
+}
+
+.ip-body {
+  min-width: 0;
+}
+
+.ip-body > * + * {
+  margin-top: 28px;
+}
+
+/* A subhead in the reading column */
+.ip-sub {
+  margin-bottom: 10px;
+  color: var(--ink);
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+.ip-body > .ip-section,
+.ip-body > .prose + .ip-section {
+  margin-top: 40px;
+}
+
+.ip-body > .ip-section:first-child {
+  margin-top: 0;
+}
+
+.ip-lede {
+  max-width: var(--ip-measure);
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+.ip-text {
+  max-width: var(--ip-measure);
+  color: var(--ink-2);
+  font-size: 15px;
+  line-height: 1.65;
+  text-wrap: pretty;
+}
+
+/* The install prompt, shown in full so it can be read before it is pasted */
+.ip-install {
+  max-width: var(--ip-measure);
+}
+
+.ip-install .ip-sub {
+  margin-bottom: 4px;
+}
+
+.ip-install__hint {
+  color: var(--ink-2);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+.ip-install__text {
+  max-height: 280px;
+  margin: 14px 0 0;
+  padding: 14px 16px;
+  overflow: auto;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r);
+  background: var(--fill-2);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 12.5px;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.ip-install__text code {
+  font: inherit;
+}
+
+/* An X post's words */
+.ip-post {
+  display: grid;
+  gap: 18px;
+  max-width: var(--ip-measure);
+}
+
+.ip-post__head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+}
+
+.ip-post__who {
+  display: grid;
+  min-width: 0;
+  line-height: 1.3;
+}
+
+.ip-post__who b {
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ip-post__who span {
+  overflow: hidden;
+  color: var(--ink-3);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ip-post__when {
+  color: var(--ink-3);
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.ip-post__article {
+  color: var(--ink);
+  font-size: clamp(24px, 2.4vw, 30px);
+  font-weight: 300;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+
+.ip-post__text {
+  color: var(--ink);
+  font-size: 17px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.ip-post__warn {
+  color: var(--ink-2);
+  font-size: 13px;
+}
+
+/* Links in running text: underlined in ink */
+.ip-post__text a,
+.ip-pmedia__set a,
+.ip-facts dd a,
+.prose a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--ink-3);
+  text-underline-offset: 3px;
+  transition: text-decoration-color var(--t-fast) ease;
+}
+
+.ip-post__text a:hover,
+.ip-pmedia__set a:hover,
+.ip-facts dd a:hover,
+.prose a:hover {
+  text-decoration-color: var(--ink);
+}
+
+/* The right-hand column: sections on hairlines, no boxes */
+.ip-side {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+  align-items: start;
+  gap: 0 48px;
+  min-width: 0;
+}
+
+.ip-sec {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  min-width: 0;
+  height: 100%;
+  padding: 20px 0 22px;
+  border-top: 1px solid var(--line-2);
+}
+
+.ip-sec__title {
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+@media (min-width: 1100px) {
+  .ip-cols {
+    grid-template-columns: minmax(0, 1fr) var(--ip-side);
+    align-items: start;
+    gap: var(--ip-gap);
+  }
+  .ip-side {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ip-side > .ip-sec:first-child {
+    padding-top: 0;
+    border-top: 0;
+  }
+  /* Beside a long README the short column stays in view */
+  .ip:not([data-kind='website'], [data-kind='image']) .ip-side {
+    position: sticky;
+    top: calc(var(--bar-h) + 24px);
+  }
+}
+
+/* Palette: each swatch copies its hex */
+.ip-swatches {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: 12px 6px;
+}
+
+.ip-swatch {
+  display: block;
+  min-width: 0;
+  text-align: left;
+}
+
+.ip-swatch i {
+  display: block;
+  height: 36px;
+  border-radius: var(--r);
+  box-shadow: inset 0 0 0 1px var(--fill-5);
+  transition: box-shadow var(--t-fast) ease;
+}
+
+.ip-swatch span {
+  display: block;
+  margin-top: 6px;
+  overflow: hidden;
+  color: var(--ink-2);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+  letter-spacing: 0.01em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: color var(--t-fast) ease;
+}
+
+.ip-swatch:active {
+  translate: 0 1px;
+}
+
+@media (hover: hover) {
+  .ip-swatch:hover i {
+    box-shadow: inset 0 0 0 1px var(--ink-dim);
+  }
+  .ip-swatch:hover span {
+    color: var(--ink);
+  }
+}
+
+.ip-fonts {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* Label editor */
+.ledit__tags,
+.ledit__sugg,
+.ip-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+
+.ledit__add {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px;
+}
+
+/* The add button stands as tall as the box beside it */
+.ledit__submit {
+  --btn-h: 36px;
+}
+
+@media (pointer: coarse) {
+  .ledit__submit {
+    --btn-h: 44px;
+  }
+}
+
+/* Note */
+.note-editor__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 28px;
+}
+
+.note-editor__status {
+  margin-left: auto;
+  color: var(--ink-2);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+.note-editor__save {
+  font-size: 13px;
+}
+
+@media (pointer: fine) {
+  .note-editor__save {
+    --btn-h: 28px;
+  }
+}
+
+@media (pointer: coarse) {
+  .note-editor__head {
+    min-height: 44px;
+  }
+}
+
+.note-editor .ui-field__input {
+  min-height: 88px;
+}
+
+/* Details */
+.ip-facts {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+}
+
+.ip-facts > div {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.ip-facts dt {
+  color: var(--ink-3);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+.ip-facts dd {
+  margin: 0;
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.ip-tags {
+  padding-top: 3px;
+}
+
+.ip-path {
+  font-family: var(--mono);
+  font-size: 12.5px;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- More of the same kind, and what a reel turned up ---------- */
+
+.ip-more {
+  margin-top: clamp(56px, 7cqi, 88px);
+}
+
+.ip-more__title {
+  margin-bottom: 22px;
+  color: var(--ink);
+  font-size: clamp(24px, 2.4vw, 32px);
+  font-weight: 300;
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+}
+
+.ip-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  min-width: 0;
+}
+
+.ip-grid > * {
+  min-width: 0;
+}
+
+@container main (min-width: 900px) {
+  .ip-grid[data-cols='3'] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@container main (max-width: 600px) {
+  .ip-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Images keep their own shapes: a small wall */
+.ip-grid[data-wall] {
+  display: block;
+  columns: 2;
+  column-gap: 20px;
+}
+
+.ip-grid[data-wall] > * {
+  margin: 0 0 20px;
+  break-inside: avoid;
+}
+
+@container main (min-width: 900px) {
+  .ip-grid[data-wall] {
+    columns: 3;
+  }
+}
+
+@container main (max-width: 420px) {
+  .ip-grid[data-wall] {
+    columns: 1;
+  }
+}
+
+/* In the reading column there is room for one card across until it is wide */
+.ip-body .ip-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
+}
+
+/* ---------- Phone ---------- */
+
+@container main (max-width: 600px) {
+  .ip {
+    padding-top: 16px;
+  }
+  .ip-top > * + .ip-head {
+    margin-top: 22px;
+  }
+  .ip-cols {
+    gap: 36px;
+    margin-top: 28px;
+    padding-top: 26px;
+  }
+  .ip-remove,
+  .confirm {
+    margin-left: 0;
+  }
+}
+
+/* ---------- Video player ----------
+   A poster with a square play cell. Used on the item page and inside video cards. */
+
+.vp {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+.vp__media {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: var(--bg);
+  object-fit: contain;
+}
+
+.vp__poster {
+  position: absolute;
+  inset: 0;
+}
+
+.vp__play {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  translate: -50% -50%;
+  border: 1px solid var(--glass-line);
+  border-radius: var(--r);
+  background: color-mix(in srgb, var(--on-solid) 72%, transparent);
+  color: var(--ink);
+  cursor: pointer;
+  transition:
+    background-color var(--t-fast) ease,
+    border-color var(--t-fast) ease,
+    color var(--t-fast) ease;
+}
+
+.vp__play svg {
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+  color: currentColor;
+}
+
+.vp__play:active {
+  translate: -50% calc(-50% + 1px);
+}
+
+.vp__play:focus-visible {
+  outline-offset: 3px;
+}
+
+@media (hover: hover) {
+  .vp:hover .vp__play {
+    border-color: var(--solid);
+    background: var(--solid);
+    color: var(--on-solid);
+  }
+}
+
+.vp__time {
+  position: absolute;
+  z-index: 1;
+  right: 8px;
+  bottom: 8px;
+  padding: 3px 7px;
+  border-radius: var(--r);
+  background: color-mix(in srgb, var(--on-solid) 78%, transparent);
+  color: var(--ink);
+  font-size: 12px;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+/* No way to play it here: the way out sits on the poster, on a dark backing so it reads over any picture */
+.vp__open {
+  position: absolute;
+  z-index: 1;
+  right: 10px;
+  bottom: 10px;
+}
+
+.ui-btn.vp__open,
+.ui-btn.vp__open:hover {
+  background: color-mix(in srgb, var(--on-solid) 82%, transparent);
+}
+
+.vp__fail {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 12px;
+  padding: 16px;
+  background: var(--scrim);
+  color: var(--ink);
+  font-size: 14px;
+  text-align: center;
+}
+
+/* ---------- Prose: the Markdown body ---------- */
+
+.prose {
+  max-width: 500px;
+  color: var(--ink-2);
+  font-size: 15px;
+  line-height: 1.65;
+  overflow-wrap: break-word;
+}
+
+.prose > * + * {
+  margin-top: 14px;
+}
+
+.prose > :first-child {
+  margin-top: 0;
+}
+
+.prose h1,
+.prose h2,
+.prose h3,
+.prose h4 {
+  color: var(--ink);
+}
+
+.prose h1 {
+  margin-top: 44px;
+  font-size: 28px;
+  font-weight: 300;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+
+.prose h2 {
+  margin-top: 40px;
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+.prose h3 {
+  margin-top: 30px;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.prose h4 {
+  margin-top: 24px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.prose h1 + *,
+.prose h2 + *,
+.prose h3 + *,
+.prose h4 + * {
+  margin-top: 10px;
+}
+
+.prose strong {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.prose ul,
+.prose ol {
+  display: grid;
+  gap: 6px;
+  padding-left: 20px;
+}
+
+.prose li > ul,
+.prose li > ol {
+  margin-top: 6px;
+}
+
+.prose li::marker {
+  color: var(--ink-3);
+}
+
+.prose .contains-task-list {
+  padding-left: 0;
+  list-style: none;
+}
+
+.prose input[type='checkbox'] {
+  margin: 0 8px 0 0;
+  accent-color: var(--ink);
+  vertical-align: -1px;
+}
+
+.prose code {
+  padding: 1px 5px;
+  border-radius: var(--r);
+  background: var(--fill-3);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 0.88em;
+}
+
+.prose pre {
+  padding: 14px 16px;
+  overflow-x: auto;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r);
+  background: var(--fill-2);
+  line-height: 1.6;
+}
+
+.prose pre code {
+  padding: 0;
+  background: none;
+  font-size: 13px;
+}
+
+.prose blockquote {
+  padding-left: 16px;
+  border-left: 1px solid var(--line);
+}
+
+.prose blockquote > * + * {
+  margin-top: 10px;
+}
+
+.prose img {
+  height: auto;
+  border-radius: var(--r);
+  outline: 1px solid var(--line);
+  outline-offset: -1px;
+}
+
+.prose hr {
+  height: 1px;
+  margin: 32px 0;
+  border: 0;
+  background: var(--line);
+}
+
+/* A wide table scrolls inside the column, not the page */
+.prose table {
+  display: block;
+  width: max-content;
+  max-width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: 13.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.prose th,
+.prose td {
+  padding: 8px 20px 8px 0;
+  border-bottom: 1px solid var(--line-2);
+  text-align: left;
+  vertical-align: top;
+}
+
+.prose th {
+  border-bottom-color: var(--line);
+  color: var(--ink);
+  font-weight: 500;
+}
+
+/* The credit line on an imported item, between the one-liner and the tags */
+.ip-credit {
+  margin-top: 8px;
+}

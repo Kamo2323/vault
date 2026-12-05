@@ -1,0 +1,634 @@
+/* ---------- Add to vault: the chat ----------
+   Closed until the top bar's button opens it. At 1280px and up it docks on the
+   right under the bar and the page narrows; below that it slides over the page
+   with a scrim, as a modal dialog. A phone uses the /chat page instead. */
+
+.dock {
+  position: fixed;
+  z-index: calc(var(--z-bar) - 1);
+  top: var(--bar-h);
+  right: 0;
+  bottom: 0;
+  width: var(--chat-w);
+  border-width: 0 0 0 1px;
+  border-radius: 0;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05);
+}
+
+/* Focus lands on the slide-over itself when it opens; it needs no ring there */
+.dock:focus,
+.dock:focus-visible {
+  outline: none;
+}
+
+.chat-scrim {
+  display: none;
+}
+
+@media (max-width: 1279px) {
+  .dock {
+    z-index: var(--z-chat);
+    top: 0;
+    width: min(420px, 100vw);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.05),
+      -40px 0 90px rgb(0 0 0 / 0.55);
+  }
+
+  /* Remembered as open, but there is no room to dock it here */
+  .dock:not([data-drawer]) {
+    display: none;
+  }
+
+  .chat-scrim {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-scrim);
+    display: block;
+    background: var(--scrim);
+  }
+}
+
+@media (max-width: 767px) {
+  .dock,
+  .chat-scrim {
+    display: none;
+  }
+}
+
+.chat {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  height: 100%;
+  min-height: 0;
+  padding: 18px 20px 20px;
+}
+
+.chat__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 32px;
+}
+
+.chat__head h2 {
+  color: var(--ink);
+  font-size: 20px;
+  font-weight: 300;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.chat__head-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.offline {
+  display: flex;
+  gap: 10px;
+  margin-top: 14px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--fill-2);
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.offline svg {
+  flex: none;
+  margin-top: 1px;
+  color: var(--lit);
+}
+
+.thread {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-height: 0;
+  margin: 0 -20px;
+  padding: 28px 20px 18px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  mask-image: linear-gradient(to bottom, transparent, #000 36px);
+}
+
+.thread > :first-child {
+  margin-top: auto;
+}
+
+.turn {
+  display: grid;
+  gap: 10px;
+  animation: rise var(--t-slow) var(--ease-out) both;
+}
+
+.turn--user {
+  justify-items: end;
+}
+
+.turn__from {
+  color: var(--ink-2);
+  font-size: 12.5px;
+}
+
+.bubble {
+  max-width: 100%;
+  padding: 9px 12px;
+  border-radius: var(--r);
+  background: var(--fill-4);
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.bubble a {
+  text-decoration: underline;
+  text-decoration-color: rgb(255 255 255 / 0.3);
+}
+
+.steps {
+  display: grid;
+}
+
+/* Steps tick in one after another */
+.step {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  padding: 4px 0;
+  color: var(--ink-2);
+  font-size: 14px;
+  line-height: 1.4;
+  animation: rise var(--t) var(--ease-out) both;
+}
+
+.step[data-state='done'],
+.step[data-state='active'] {
+  color: var(--ink);
+}
+
+.step[data-state='failed'] {
+  color: var(--danger);
+}
+
+.step__mark {
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+}
+
+.tick {
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  color: var(--ink);
+  animation: pop var(--t) var(--ease-out) both;
+}
+
+.tick svg {
+  width: 14px;
+  height: 14px;
+  stroke-width: 1.75;
+}
+
+.tick--fail {
+  color: var(--danger);
+}
+
+.tick--wait {
+  color: var(--icon-faint);
+}
+
+@keyframes pop {
+  from {
+    scale: 0.6;
+    opacity: 0;
+  }
+  to {
+    scale: 1;
+    opacity: 1;
+  }
+}
+
+.agent-text {
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.agent-text p + p {
+  margin-top: 8px;
+}
+
+.agent-text a {
+  text-decoration: underline;
+  text-decoration-color: rgb(255 255 255 / 0.35);
+}
+
+.agent-text ul,
+.agent-text ol {
+  display: grid;
+  gap: 4px;
+  margin: 6px 0;
+  padding-left: 18px;
+  color: var(--ink-2);
+}
+
+.agent-text strong {
+  font-weight: 500;
+}
+
+/* Answers come back as markdown with their own headings. In a narrow panel a
+   browser-default heading shouts over the answer; set them as quiet subheads
+   instead, with the air above them doing the grouping. */
+.agent-text h1,
+.agent-text h2,
+.agent-text h3,
+.agent-text h4 {
+  margin: 16px 0 4px;
+  color: var(--ink-2);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.agent-text > :first-child {
+  margin-top: 0;
+}
+
+.agent-text li::marker {
+  color: var(--ink-3);
+}
+
+.agent-text li a,
+.agent-text li strong {
+  color: var(--ink);
+}
+
+.agent-text code {
+  padding: 1px 5px;
+  border-radius: var(--r);
+  background: var(--fill-3);
+  font-family: var(--mono);
+  font-size: 0.9em;
+}
+
+.agent-error {
+  color: var(--ink-2);
+  font-size: 13px;
+}
+
+/* A filed card rises into the thread */
+.filed-list {
+  display: grid;
+  gap: 6px;
+}
+
+.filed {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--fill-2);
+  animation: rise var(--t-slow) var(--ease-out) both;
+  transition:
+    background-color var(--t-fast) ease,
+    border-color var(--t-fast) ease;
+}
+
+.filed__cover {
+  height: auto;
+  aspect-ratio: 2 / 1;
+  box-shadow: inset 0 -1px 0 var(--line);
+}
+
+.filed__body {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  padding: 12px 14px 12px;
+}
+
+.filed__title {
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The whole card opens the item; the foot's controls sit above the link */
+.filed__link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.filed__link:focus-visible {
+  outline: none;
+}
+
+.filed__link:focus-visible::after {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+
+.filed__desc {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  color: var(--ink-2);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.filed__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.filed__actions {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  gap: 6px;
+  margin-left: auto;
+}
+
+@media (hover: hover) {
+  .filed:hover {
+    border-color: rgb(255 255 255 / 0.2);
+    background: var(--fill-3);
+  }
+}
+
+.filed-mini {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  padding: 7px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r);
+  transition:
+    background-color var(--t-fast) ease,
+    border-color var(--t-fast) ease;
+}
+
+.filed-mini:hover {
+  border-color: var(--line);
+  background: var(--fill-2);
+}
+
+.filed-mini .cover {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--r);
+}
+
+.filed-mini__text {
+  display: grid;
+  min-width: 0;
+}
+
+.filed-mini__title,
+.filed-mini__desc {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.filed-mini__title {
+  color: var(--ink);
+  font-size: 14px;
+}
+
+.filed-mini__desc {
+  color: var(--ink-2);
+  font-size: 12.5px;
+}
+
+/* Intro for an empty thread */
+.intro {
+  display: grid;
+  gap: 14px;
+  color: var(--ink-2);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.intro b {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.intro__kinds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.intro__try {
+  display: grid;
+  gap: 6px;
+}
+
+.intro__try button {
+  justify-self: start;
+  max-width: 100%;
+  min-height: 34px;
+  padding: 7px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--fill-2);
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.4;
+  text-align: left;
+  overflow-wrap: anywhere;
+  transition:
+    background-color var(--t-fast) ease,
+    border-color var(--t-fast) ease,
+    translate var(--t-fast) var(--ease-out);
+}
+
+.intro__try button:hover {
+  border-color: rgb(255 255 255 / 0.2);
+  background: var(--fill-3);
+}
+
+.intro__try button:active {
+  translate: 0 1px;
+}
+
+/* Composer */
+.composer {
+  display: grid;
+  gap: 8px;
+}
+
+.composer__box {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 6px;
+  min-height: 44px;
+  padding: 5px 5px 5px 12px;
+  border: 1px solid rgb(255 255 255 / 0.2);
+  border-radius: var(--r);
+  background: rgb(10 12 22 / 0.5);
+  transition:
+    background-color var(--t-fast) ease,
+    border-color var(--t-fast) ease;
+}
+
+.composer__box:focus-within {
+  border-color: var(--focus);
+  background: rgb(10 12 22 / 0.7);
+}
+
+.composer textarea {
+  display: block;
+  width: 100%;
+  max-height: 140px;
+  padding: 6px 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.45;
+  resize: none;
+  outline: none;
+  field-sizing: content;
+}
+
+.composer textarea::placeholder {
+  color: var(--ink-dim);
+  opacity: 1;
+}
+
+/* The send cell: the dark cell of the signature button, lit white once there is something to send */
+.send {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  background: var(--fill-4);
+  color: var(--ink-2);
+  transition:
+    background-color var(--t-fast) ease,
+    color var(--t-fast) ease,
+    translate var(--t-fast) var(--ease-out);
+}
+
+.send[data-live] {
+  background: var(--solid);
+  color: var(--on-solid);
+}
+
+.send[data-live]:focus-visible {
+  outline-color: var(--on-solid);
+  outline-offset: -4px;
+}
+
+.send:active {
+  translate: 0 1px;
+}
+
+.send:disabled {
+  opacity: 0.5;
+}
+
+.composer__error {
+  color: var(--danger);
+  font-size: 12.5px;
+}
+
+/* ---------- /chat: the chat as a page (the phone's Add tab) ---------- */
+
+.chat-page {
+  max-width: calc(760px + 2 * var(--gutter));
+}
+
+.chat--page {
+  height: calc(100dvh - var(--bar-h));
+  padding: 18px 0 24px;
+}
+
+.chat--page .chat__head h2 {
+  font-size: clamp(30px, 3.4vw, 40px);
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+}
+
+.chat--page .thread {
+  margin: 0 calc(-1 * var(--gutter));
+  padding: 32px var(--gutter) 16px;
+}
+
+.chat--page .bubble,
+.chat--page .step,
+.chat--page .agent-text,
+.chat--page .intro {
+  font-size: 15px;
+}
+
+.chat--page .filed__title {
+  font-size: 17px;
+}
+
+.chat--page .filed__desc {
+  font-size: 14px;
+}
+
+.chat--page .composer__box {
+  min-height: 52px;
+  padding: 5px 5px 5px 16px;
+}
+
+.chat--page .composer textarea {
+  padding: 9px 0;
+  font-size: 16px;
+}
+
+.chat--page .send {
+  width: 40px;
+  height: 40px;
+}
+
+@media (max-width: 767px) {
+  .chat--page {
+    height: calc(100dvh - var(--bar-h) - var(--tabbar-h) - env(safe-area-inset-bottom));
+    padding: 10px 0 12px;
+  }
+
+  .chat--page .chat__head h2 {
+    font-size: 34px;
+  }
+
+  .chat--page .send {
+    width: 44px;
+    height: 44px;
+  }
+
+  .intro__try button {
+    min-height: 44px;
+  }
+}

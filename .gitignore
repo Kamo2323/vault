@@ -1,0 +1,13 @@
+node_modules/
+.env*
+!.env.example
+.next/
+.vercel/
+dist/
+design/shots/*.webm
+.data/
+next-env.d.ts
+*.tsbuildinfo
+.work/
+.worktrees/
+vault.config.json

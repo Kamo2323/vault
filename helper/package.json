@@ -1,0 +1,29 @@
+{
+  "name": "vault-helper",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "tsx src/index.ts",
+    "setup-code": "tsx src/cli/setup-code.ts",
+    "sync": "tsx src/cli/sync.ts",
+    "add": "tsx src/cli/add.ts",
+    "test": "vitest run",
+    "doctor": "tsx src/cli/doctor.ts",
+    "catalog": "tsx src/cli/catalog.ts"
+  },
+  "dependencies": {
+    "dotenv": "^17.2.3",
+    "image-size": "^2.0.2",
+    "ipaddr.js": "^2.5.0",
+    "playwright-core": "^1.56.1",
+    "sharp": "^0.35.5",
+    "tsx": "^4.20.6",
+    "yaml": "^2.8.1",
+    "zod": "^4.1.12"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.0",
+    "typescript": "^5.9.3",
+    "vitest": "^4.0.8"
+  }
+}
