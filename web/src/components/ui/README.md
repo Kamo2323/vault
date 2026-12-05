@@ -112,7 +112,7 @@ Keyframes available everywhere: `rise` (fade up 6px), `fade`, `spin`.
 ## Primitives
 
 All exported from `@/components/ui`. Each file carries a doc comment with the same information.
-Unless marked "client", a primitive has no `'use client'` and works in Server and Client
+Unless marked "client", a component has no `'use client'` and works in Server and Client
 Components alike. Pass icons to `Button` as components (`icon={Copy}`); pass them to the others
 as elements (`icon={<Search />}`).
 
