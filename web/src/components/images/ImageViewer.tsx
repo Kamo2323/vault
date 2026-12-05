@@ -10,6 +10,7 @@ import { DUR, SPRING, T } from '@/components/motion/tokens'
 import { api } from '@/lib/client/api'
 import { CopyButton } from '@/components/items/CopyButton'
 import { RemoveFromGroup } from '@/components/items/GroupControls'
+import { Credit } from '@/components/items/bits'
 import { hexColors, safeHttpUrl, safeImageSrc } from '@/components/items/safe'
 import { savedWhen, sourceWords, type Stop } from './board'
 import { INSTANT, shotId } from './ImageTile'
@@ -253,6 +254,7 @@ function ViewerBody({
 
         <h2 className="iv__title">{shown.title}</h2>
         {shown.tagline && <p className="iv__line">{shown.tagline}</p>}
+        <Credit item={shown} />
 
         {hasPalette && (
           <div className="iv__palette">

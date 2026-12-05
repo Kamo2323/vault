@@ -9,13 +9,22 @@ export class HttpError extends Error {
   constructor(public status: number, message: string) { super(message) }
 }
 export const ok = (body: unknown = { ok: true }) => Response.json(body)
+/**
+ * Next rewrites the request URL's host (127.0.0.1 becomes localhost), so also accept an
+ * Origin whose host is the request's own Host header. A cross-site page can't forge that:
+ * the browser sets Origin to the attacking page and Host to the vault.
+ */
+function sameOrigin(origin: string, req: Request): boolean {
+  if (origin === new URL(req.url).origin) return true
+  try { return new URL(origin).host === req.headers.get('host') } catch { return false }
+}
 export function route<A extends unknown[]>(fn: (req: Request, ...args: A) => Promise<Response>) {
   return async (req: Request, ...args: A): Promise<Response> => {
     // Sign-in off: answer only requests addressed to this computer (the proxy checks pages; this checks every API call)
     if (!hostAllowed(requestHost(req))) return localOnlyResponse()
     try {
       const origin = req.headers.get('origin')
-      if (!['GET', 'HEAD', 'OPTIONS'].includes(req.method) && origin && origin !== new URL(req.url).origin) throw new HttpError(403, 'Origin not allowed')
+      if (!['GET', 'HEAD', 'OPTIONS'].includes(req.method) && origin && !sameOrigin(origin, req)) throw new HttpError(403, 'Origin not allowed')
       return await fn(req, ...args)
     } catch (error) {
       if (error instanceof HttpError) return Response.json({ error: error.message }, { status: error.status })

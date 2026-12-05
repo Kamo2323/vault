@@ -120,7 +120,9 @@ export async function runCodex(opts: ClaudeOptions, deps: { bin?: string; leadin
   const images = opts.tools.includes('Read') ? await jobImages(opts.cwd) : []
   const args = buildCodexArgv(opts, { schemaFile, images })
   const parser = new CodexParser(opts.onStep)
-  const child = spawn(bin, [...(deps.leadingArgs ?? []), ...args], { cwd: opts.cwd, env: childEnv(), shell: false, windowsHide: true, ...groupOptions(), stdio: ['pipe', 'pipe', 'pipe'] })
+  // A .js entry (npm's Codex on Windows) runs under this node, never through a shell.
+  const [cmd, lead] = bin.endsWith('.js') ? [process.execPath, [bin]] : [bin, []]
+  const child = spawn(cmd, [...lead, ...(deps.leadingArgs ?? []), ...args], { cwd: opts.cwd, env: childEnv(), shell: false, windowsHide: true, ...groupOptions(), stdio: ['pipe', 'pipe', 'pipe'] })
   child.stdin.on('error', () => {})
   child.stdin.end(images.length ? `${opts.prompt}\nThe job's image files are attached to this message.` : opts.prompt)
   let stream = ''; let failure: Error | undefined; let timer: ReturnType<typeof setTimeout> | undefined

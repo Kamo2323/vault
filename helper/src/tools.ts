@@ -103,5 +103,12 @@ export async function findBin(bin: string, platform: NodeJS.Platform = process.p
   if (path.isAbsolute(bin) || bin.includes('/') || bin.includes('\\')) return await usable(bin) ? path.resolve(bin) : null
   const name = platform === 'win32' && !bin.toLowerCase().endsWith('.exe') ? `${bin}.exe` : bin
   for (const dir of binDirs(platform)) { const file = path.join(dir, name); if (await usable(file)) return file }
+  // npm installs Codex on Windows as a .cmd shim; run its JavaScript entry with node instead.
+  if (platform === 'win32' && /^codex(\.exe)?$/i.test(bin)) {
+    for (const dir of binDirs(platform)) {
+      const file = path.join(dir, 'node_modules', '@openai', 'codex', 'bin', 'codex.js')
+      if (await usable(file)) return file
+    }
+  }
   return null
 }

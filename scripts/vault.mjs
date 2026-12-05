@@ -20,7 +20,7 @@
 // Run `node scripts/vault.mjs help` for the setup options.
 
 import { spawn, spawnSync, execFileSync } from 'node:child_process'
-import { randomBytes } from 'node:crypto'
+import { createHash, randomBytes } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, writeFileSync, rmSync, openSync, appendFileSync } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
@@ -140,7 +140,9 @@ function folderSlug() {
   return path.basename(ROOT).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'vault'
 }
 
-function autostartName() { return config().autostartName || `vault-${folderSlug()}` }
+/** A short id of this folder, so two checkouts both called "vault" never share an autostart entry. */
+function folderId() { return createHash('sha256').update(ROOT.toLowerCase()).digest('hex').slice(0, 6) }
+function autostartName() { return config().autostartName || `vault-${folderSlug()}-${folderId()}` }
 function mcpName() { return config().mcpName || 'vault' }
 
 function portFree(p) {
@@ -155,6 +157,8 @@ function portFree(p) {
 async function waitForSite(ms = 90000) {
   const until = Date.now() + ms
   while (Date.now() < until) {
+    // Another program on the port would answer too; only count it while our supervisor runs.
+    if (Date.now() > until - ms + 8000 && !runAlive(runState())) return false
     try {
       const r = await fetch(`${siteUrl()}/api/counts`)
       if (r.status < 500) return true
@@ -290,7 +294,7 @@ function writeConfig(opts, freePort) {
     signIn: current.signIn ?? false,
     port: Number(opts.port ?? current.port ?? freePort ?? 3000),
   }
-  if (opts['autostart-name']) next.autostartName = opts['autostart-name']
+  next.autostartName = opts['autostart-name'] || current.autostartName || `vault-${folderSlug()}-${folderId()}`
   if (opts['mcp-name']) next.mcpName = opts['mcp-name']
   writeFileSync(CONFIG_FILE, `${JSON.stringify(next, null, 2)}\n`)
   return next
@@ -314,6 +318,12 @@ function writeEnvFiles(tools, opts) {
   const research = opts.research || helperEnv.RESEARCH_CLI || (tools.claude ? 'claude' : 'codex')
   if (!existsSync(HELPER_ENV)) writeFileSync(HELPER_ENV, '# Written by scripts/vault.mjs.\n')
   writeEnv(HELPER_ENV, { VAULT_URL: siteUrl(), VAULT_HELPER_TOKEN: token, RESEARCH_CLI: research })
+  // Autostart runs without your shell's exports, so a key that Claude Code uses from the shell
+  // goes into helper/.env (gitignored, next to the helper token) for the background helper.
+  if (process.env.ANTHROPIC_API_KEY && !helperEnv.ANTHROPIC_API_KEY) {
+    writeEnv(HELPER_ENV, { ANTHROPIC_API_KEY: process.env.ANTHROPIC_API_KEY })
+    say('    Saved your ANTHROPIC_API_KEY in helper/.env so the background helper can use Claude Code.')
+  }
   return { token, research }
 }
 
@@ -422,8 +432,8 @@ async function cmdStart({ quiet = false, remote = Boolean(remoteUrl()) } = {}) {
     child.unref()
   }
   if (remote) { if (!quiet) say(`Helper running for ${siteUrl()}. Logs: ${LOGS}`); return true }
-  const up = await waitForSite()
-  if (!up) { warn(`The site did not answer on ${siteUrl()} within 90 seconds. Logs: ${LOGS}`); return false }
+  const up = (await waitForSite()) && runAlive(runState())
+  if (!up) { warn(`The vault did not start on ${siteUrl()}. Read ${path.join(LOGS, 'run.log')} and ${path.join(LOGS, 'site.log')}.`); process.exitCode = 1; return false }
   if (!quiet) say(`Running on ${siteUrl()}. Logs: ${LOGS}`)
   return true
 }
@@ -530,13 +540,14 @@ function cmdAutostartOn() {
   }
   if (IS_WIN) {
     const name = autostartName()
+    const lit = (v) => String(v).replace(/'/g, "''")
     const ps = `
 $ErrorActionPreference = 'Stop'
-$a = New-ScheduledTaskAction -Execute 'conhost.exe' -Argument '--headless "${process.execPath}" "${script}" run' -WorkingDirectory '${ROOT}'
+$a = New-ScheduledTaskAction -Execute 'conhost.exe' -Argument '--headless "${lit(process.execPath)}" "${lit(script)}" run' -WorkingDirectory '${lit(ROOT)}'
 $t = New-ScheduledTaskTrigger -AtLogOn -User "$env:USERDOMAIN\\$env:USERNAME"
 $s = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable -ExecutionTimeLimit ([TimeSpan]::Zero) -RestartCount 20 -RestartInterval (New-TimeSpan -Minutes 2)
 $p = New-ScheduledTaskPrincipal -UserId "$env:USERDOMAIN\\$env:USERNAME" -LogonType Interactive -RunLevel Limited
-Register-ScheduledTask -TaskName '${name.replace(/'/g, "''")}' -Action $a -Trigger $t -Settings $s -Principal $p -Description 'Runs the vault site and helper at sign-in.' -Force | Out-Null
+Register-ScheduledTask -TaskName '${lit(name)}' -Action $a -Trigger $t -Settings $s -Principal $p -Description 'Runs the vault site and helper at sign-in.' -Force | Out-Null
 `
     const r = spawnSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', ps], { encoding: 'utf8' })
     if (r.status !== 0) { warn(`Could not register the Scheduled Task: ${(r.stderr || r.stdout).trim()}`); return false }

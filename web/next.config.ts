@@ -15,7 +15,12 @@ const config: NextConfig = {
   // the vault. The vault's own API is unaffected: its fetch() calls still send
   // Origin, which is what http.ts checks.
   async headers() {
-    return [{ source: '/(.*)', headers: [{ key: 'Referrer-Policy', value: 'no-referrer' }] }]
+    // No other site may frame the vault (with sign-in off, a framed vault would act as you).
+    return [{ source: '/(.*)', headers: [
+      { key: 'Referrer-Policy', value: 'no-referrer' },
+      { key: 'X-Frame-Options', value: 'DENY' },
+      { key: 'Content-Security-Policy', value: "frame-ancestors 'none'" },
+    ] }]
   },
 }
 
