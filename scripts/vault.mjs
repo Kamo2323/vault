@@ -11,17 +11,18 @@
 //   node scripts/vault.mjs catalog           load Maximilian's catalog
 //   node scripts/vault.mjs autostart on|off
 //   node scripts/vault.mjs mcp on|off
+//   node scripts/vault.mjs skills on|catalog|off   the vault skill; Impeccable and Stageshow; remove both
 //   node scripts/vault.mjs signin on|off     passkey sign-in
 //   node scripts/vault.mjs online <url>      the site is hosted: run only the helper, for <url>
 //   node scripts/vault.mjs local             back to the site on this computer
 //   node scripts/vault.mjs update            pull, install, build, migrate, restart
-//   node scripts/vault.mjs uninstall         stop, remove autostart and MCP registration
+//   node scripts/vault.mjs uninstall         stop, remove autostart, MCP registration and the skills setup installed
 //
 // Run `node scripts/vault.mjs help` for the setup options.
 
 import { spawn, spawnSync, execFileSync } from 'node:child_process'
 import { createHash, randomBytes } from 'node:crypto'
-import { existsSync, mkdirSync, readFileSync, writeFileSync, rmSync, openSync, appendFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, writeFileSync, rmSync, openSync, appendFileSync, cpSync } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import net from 'node:net'
@@ -658,6 +659,115 @@ function cmdMcpOff() {
   if (codex) { capture(codex, ['mcp', 'remove', name]); say(`    Codex: MCP server "${name}" removed.`) }
 }
 
+// ---------- skills ----------
+
+/** The two skills from Maximilian's catalog that setup can install, downloaded from their authors' repos at a pinned commit. */
+const CATALOG_SKILLS = [
+  { name: 'impeccable', title: 'Impeccable', author: 'Paul Bakaus', repo: 'pbakaus/impeccable', commit: 'fd00b34ef636a3b69b82e500b18370664dc9274e',
+    dirs: { claude: '.claude/skills/impeccable', codex: '.agents/skills/impeccable' }, extra: ['LICENSE', 'NOTICE.md'] },
+  { name: 'stageshow', title: 'Stageshow', author: 'Benji Taylor', repo: 'benjitaylor/skills', commit: '299140fafd08df55a9c234e610c3f64af3f45531',
+    dirs: { claude: 'stageshow', codex: 'stageshow' }, extra: [] },
+]
+/** Setup writes this file into every skill folder it installs; uninstall removes only folders whose file names this vault. */
+const SKILL_MARKER = '.vault-setup'
+
+/** The skills folders of the coding agents on this computer. VAULT_CLAUDE_SKILLS and VAULT_CODEX_SKILLS point them elsewhere, for tests. */
+function skillTargets() {
+  const out = []
+  const claudeHome = process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), '.claude')
+  const codexHome = process.env.CODEX_HOME || path.join(os.homedir(), '.codex')
+  if (process.env.VAULT_CLAUDE_SKILLS || which('claude') || existsSync(claudeHome)) out.push({ agent: 'claude', label: 'Claude Code', dir: process.env.VAULT_CLAUDE_SKILLS || path.join(claudeHome, 'skills') })
+  if (process.env.VAULT_CODEX_SKILLS || which('codex') || existsSync(codexHome)) out.push({ agent: 'codex', label: 'Codex', dir: process.env.VAULT_CODEX_SKILLS || path.join(codexHome, 'skills') })
+  return out
+}
+
+/** Whether this vault's setup installed the skill folder at dir. */
+function ownSkill(dir) { return readJson(path.join(dir, SKILL_MARKER), null)?.root === ROOT }
+
+function markSkill(dir, info) { writeFileSync(path.join(dir, SKILL_MARKER), `${JSON.stringify({ root: ROOT, ...info }, null, 2)}\n`) }
+
+/** Writes the /vault skill, made for this vault, into each agent's skills folder. Leaves a vault skill it did not write alone. */
+function installVaultSkill() {
+  const c = config()
+  const text = readFileSync(path.join(ROOT, 'templates', 'vault-skill', 'SKILL.md'), 'utf8')
+    .replaceAll('{{VAULT_NAME}}', c.vaultName || 'My Vault').replaceAll('{{SITE_URL}}', siteUrl())
+    .replaceAll('{{MCP_NAME}}', mcpName()).replaceAll('{{ROOT}}', ROOT)
+  const targets = skillTargets()
+  if (!targets.length) warn('Neither Claude Code nor Codex has a skills folder on this computer, so the vault skill was not installed.')
+  for (const t of targets) {
+    const dir = path.join(t.dir, 'vault')
+    if (existsSync(dir) && !ownSkill(dir)) { say(`    ${t.label}: a "vault" skill already exists in ${t.dir}. Setup left it as it is.`); continue }
+    mkdirSync(dir, { recursive: true })
+    writeFileSync(path.join(dir, 'SKILL.md'), text)
+    markSkill(dir, { skill: 'vault' })
+    say(`    ${t.label}: installed the "vault" skill in ${dir}`)
+  }
+}
+
+/** Downloads Impeccable and Stageshow at their pinned commits into each agent's skills folder. Skips a name that is already taken. */
+async function installCatalogSkills() {
+  const targets = skillTargets()
+  if (!targets.length) { warn('Neither Claude Code nor Codex has a skills folder on this computer, so Impeccable and Stageshow were not installed.'); return }
+  // Windows has bsdtar in System32. Running it inside the work folder keeps drive letters out of its arguments.
+  const winTar = IS_WIN ? path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'tar.exe') : null
+  const tar = winTar && existsSync(winTar) ? winTar : which('tar')
+  if (!tar) { warn('tar is missing, so Impeccable and Stageshow were not installed.'); return }
+  for (const s of CATALOG_SKILLS) {
+    const wanted = targets.filter((t) => {
+      const dir = path.join(t.dir, s.name)
+      if (!existsSync(dir) || ownSkill(dir)) return true
+      say(`    ${t.label}: a "${s.name}" skill already exists in ${t.dir}. Setup left it as it is.`)
+      return false
+    })
+    if (!wanted.length) continue
+    const work = path.join(DATA, 'skill-download')
+    rmSync(work, { recursive: true, force: true })
+    mkdirSync(work, { recursive: true })
+    try {
+      const res = await fetch(`https://codeload.github.com/${s.repo}/tar.gz/${s.commit}`)
+      if (!res.ok) throw new Error(`GitHub answered ${res.status}`)
+      writeFileSync(path.join(work, 'skill.tar.gz'), Buffer.from(await res.arrayBuffer()))
+      const top = `${s.repo.split('/')[1]}-${s.commit}`
+      const dirs = [...new Set(wanted.map((t) => s.dirs[t.agent]))]
+      spawnSync(tar, ['-xzf', 'skill.tar.gz', ...dirs.map((d) => `${top}/${d}`)], { cwd: work, stdio: 'ignore' })
+      if (s.extra.length) spawnSync(tar, ['-xzf', 'skill.tar.gz', ...s.extra.map((f) => `${top}/${f}`)], { cwd: work, stdio: 'ignore' })
+      for (const t of wanted) {
+        const src = path.join(work, top, ...s.dirs[t.agent].split('/'))
+        if (!existsSync(path.join(src, 'SKILL.md'))) throw new Error(`the download has no ${s.dirs[t.agent]}/SKILL.md`)
+        const dest = path.join(t.dir, s.name)
+        rmSync(dest, { recursive: true, force: true })
+        mkdirSync(t.dir, { recursive: true })
+        cpSync(src, dest, { recursive: true })
+        for (const f of s.extra) {
+          const from = path.join(work, top, f)
+          if (existsSync(from) && !existsSync(path.join(dest, f))) cpSync(from, path.join(dest, f))
+        }
+        markSkill(dest, { skill: s.name, repo: s.repo, commit: s.commit })
+        say(`    ${t.label}: installed ${s.title} by ${s.author} in ${dest}`)
+      }
+    } catch (error) {
+      warn(`Could not install ${s.title}: ${error.message}`)
+    } finally {
+      rmSync(work, { recursive: true, force: true })
+    }
+  }
+}
+
+/** Removes the skill folders this vault's setup installed, and nothing else. */
+function removeInstalledSkills() {
+  let n = 0
+  for (const t of skillTargets()) {
+    for (const name of ['vault', ...CATALOG_SKILLS.map((s) => s.name)]) {
+      const dir = path.join(t.dir, name)
+      if (!existsSync(dir) || !ownSkill(dir)) continue
+      rmSync(dir, { recursive: true, force: true })
+      say(`    ${t.label}: removed the "${name}" skill`)
+      n++
+    }
+  }
+  if (!n) say('    No skills to remove.')
+}
+
 // ---------- links and catalog ----------
 
 function cmdAdd(urls) {
@@ -739,9 +849,17 @@ async function cmdSetup(opts) {
     step('Registering the MCP server with your coding agent')
     cmdMcpOn()
   }
+  if (yes(opts.skill, true)) {
+    step('Installing the vault skill')
+    installVaultSkill()
+  }
   if (yes(opts.catalog, false)) {
     step('Loading Maximilian\'s catalog')
     cmdCatalog()
+    if (yes(opts['catalog-skills'], false)) {
+      step('Installing Impeccable and Stageshow')
+      await installCatalogSkills()
+    }
   }
   if (opts.links) {
     step('Saving your first links')
@@ -765,6 +883,8 @@ async function cmdUpdate() {
   if (existsSync(CONFIG_FILE) && autostartInstalled() && IS_MAC) cmdAutostartOn()
   step('Starting')
   await cmdStart()
+  step('Updating the vault skill')
+  installVaultSkill()
 }
 
 async function cmdUninstall() {
@@ -776,6 +896,8 @@ async function cmdUninstall() {
   cmdMcpOff()
   const ended = stopMcpServers()
   if (ended) say(`    Ended ${ended} vault MCP server${ended === 1 ? '' : 's'} that open agent sessions were using.`)
+  step('Removing the skills setup installed')
+  removeInstalledSkills()
   say(`\nThe vault is stopped. Your data is still in ${DATA} and your settings in ${CONFIG_FILE}.`)
   say(`Delete the folder ${ROOT} to remove everything.`)
 }
@@ -799,7 +921,8 @@ function help() {
   say(`Usage: node scripts/vault.mjs <command>
 
 Commands: setup, start, stop, status, run, add <url>..., catalog, catalog-info,
-          autostart on|off, mcp on|off, signin on|off, online <url>, local, update, uninstall
+          autostart on|off, mcp on|off, skills on|catalog|off, signin on|off, online <url>,
+          local, update, uninstall
 
 Setup options (all optional; setup keeps earlier answers):
   --name "Ana"                 your first name
@@ -807,12 +930,14 @@ Setup options (all optional; setup keeps earlier answers):
   --kinds skill,repo,mcp,website,image,video,reel,post,notebook   or "all"
   --import-mine yes|no         import this computer's skills, repos and MCP servers into Mine
   --catalog yes|no             load Maximilian's catalog (default no)
+  --catalog-skills yes|no      with the catalog, install its skills Impeccable and Stageshow (default no)
   --links "<url> <url>"        first links to save
   --port 3000                  local port
   --time-zone Europe/Lisbon    default: this computer's zone
   --research claude|codex      which CLI researches links (default: claude if installed)
   --autostart yes|no           start at sign-in (default yes)
   --mcp yes|no                 register the MCP server with Claude Code and Codex (default yes)
+  --skill yes|no               install the vault skill for Claude Code and Codex (default yes)
   --open yes|no                open the site at the end (default yes)
   --autostart-name <name>      Scheduled Task / launchd name (default vault-<folder>)
   --mcp-name <name>            MCP server name (default vault)
@@ -837,6 +962,7 @@ switch (command) {
   case 'local': await cmdLocal(); break
   case 'autostart': rest[0] === 'off' ? cmdAutostartOff() : cmdAutostartOn(); break
   case 'mcp': rest[0] === 'off' ? cmdMcpOff() : cmdMcpOn(); break
+  case 'skills': rest[0] === 'off' ? removeInstalledSkills() : rest[0] === 'catalog' ? await installCatalogSkills() : installVaultSkill(); break
   case 'signin': await cmdSignin(rest[0] !== 'off'); break
   case 'update': await cmdUpdate(); break
   case 'uninstall': await cmdUninstall(); break

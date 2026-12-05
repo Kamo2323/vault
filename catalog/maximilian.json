@@ -5,7 +5,8 @@
   "counts": {
     "website": 7,
     "image": 128,
-    "video": 22
+    "video": 22,
+    "skill": 2
   },
   "items": [
     {
@@ -2176,6 +2177,36 @@
       "fonts": [],
       "layout_notes": "",
       "labels": []
+    },
+    {
+      "kind": "skill",
+      "title": "Impeccable",
+      "source_url": "https://github.com/pbakaus/impeccable",
+      "summary": "A skill for designing, critiquing, auditing, polishing and animating web and native app frontends.",
+      "writeup": "Impeccable by Paul Bakaus gives your coding agent words for design moves and a reviewer for the result. It has 24 commands, such as bolder, quieter, typeset, layout, animate, polish and harden. critique scores a design against usability heuristics, and audit checks accessibility, performance, theming and responsive behaviour. A detector with 62 fixed rules flags common AI design tells, such as purple gradients and cards nested in cards. Apache 2.0.",
+      "body_md": "# Impeccable\n\nhttps://github.com/pbakaus/impeccable\n\nBy Paul Bakaus. Licensed under Apache 2.0.\n\nA skill for designing, critiquing, auditing, polishing and animating web and native app frontends. It works with Claude Code, Codex and about 20 other coding tools.\n\n## How you use it\n\nRun `/impeccable init` once per project (`$impeccable init` in Codex). It reads your code, asks what it can't work out and writes `PRODUCT.md`. Then name a command and a target:\n\n- `/impeccable critique the onboarding flow`\n- `/impeccable quieter the landing page`\n- `/impeccable polish settings`\n\n## Commands\n\n- **Steer**: bolder, quieter, distill, colorize, typeset, layout, animate, delight, overdrive.\n- **Review**: critique gives a scored UX review; audit gives a technical report ranked P0 to P3.\n- **Finish**: polish, harden, clarify, adapt, optimize, onboard.\n\nIt works best on interfaces that already exist: point it at one page or component and iterate.\n\n## Install\n\nVault setup can install it into your skills folder. Or run `npx impeccable install` in your project.",
+      "palette": [],
+      "fonts": [],
+      "layout_notes": "",
+      "labels": [],
+      "meta": {
+        "install_prompt": "Install the Impeccable skill by Paul Bakaus from https://github.com/pbakaus/impeccable: run `npx impeccable install` in this project, then tell me to reload my coding tool and run /impeccable init."
+      }
+    },
+    {
+      "kind": "skill",
+      "title": "Stageshow",
+      "source_url": "https://github.com/benjitaylor/skills/tree/main/stageshow",
+      "summary": "A skill for faux product UI: app windows, dashboards, phones and animated cursor demos in React and plain CSS.",
+      "writeup": "Stageshow by Benji Taylor is a skill and a small React kit for product illustrations that look like a real app. It covers browser and app windows, dashboards, phones, notifications, terminals and bento grids, framed for a marketing page or a feature card. It also scripts cursor walkthroughs and motion. It includes worked examples, studies of real products such as Linear and Raycast, and a playground to preview them. MIT.",
+      "body_md": "# Stageshow\n\nhttps://github.com/benjitaylor/skills/tree/main/stageshow\n\nBy Benji Taylor. Licensed under MIT.\n\nA skill and a small React kit for product illustrations, cursor stories and motion design. Use it when you want a mocked UI that looks like a real product: a hero illustration, a feature card or an animated walkthrough with a cursor.\n\n## What is in it\n\n- `SKILL.md`, which links to the guide for each task.\n- `kit/`, React components such as `Stage` and `Window` that import their own CSS. It supports React 18 and later and needs no animation library.\n- `examples/`, with gold examples, nine visual styles and studies of real products such as Figma, Linear, Slack and Raycast.\n- A playground to preview the examples: `npm install` and `npm run dev` in the skill's folder.\n\nThe scenes are authored illustrations. A scripted click draws feedback; it does not drive a real app.\n\n## Install\n\nVault setup can install it into your skills folder. Or copy the `stageshow` folder into your skills folder.",
+      "palette": [],
+      "fonts": [],
+      "layout_notes": "",
+      "labels": [],
+      "meta": {
+        "install_prompt": "Install the Stageshow skill by Benji Taylor: download the stageshow folder from https://github.com/benjitaylor/skills/tree/main/stageshow and copy it into my skills folder (~/.claude/skills/stageshow for Claude Code)."
+      }
     }
   ]
 }

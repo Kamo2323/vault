@@ -25,12 +25,12 @@ Set up my vault: clone github.com/Kamo2323/vault and follow SETUP.md
 Your agent clones the repo and asks you five questions in the chat:
 
 1. What should the vault be called? The default is "[your name]'s Vault".
-2. What do you want to store? A tick list of the kinds, plus Maximilian's catalog. Unticked kinds are hidden.
+2. What do you want to store? A tick list of the kinds, plus Maximilian's catalog and two skills from it. Unticked kinds are hidden.
 3. Import the skills and MCP servers already installed on this computer into Mine?
 4. Do you want to put it online now, and where?
 5. Paste 1 to 3 links to save as your first items. You can skip this one.
 
-Then it installs everything, starts the site and the helper, makes them start when you sign in, connects the vault to your agent, and opens the site. It takes about five minutes. Setup asks for no accounts and no API keys.
+Then it installs everything, starts the site and the helper, makes them start when you sign in, connects the vault to your agent with an MCP server and a `vault` skill, and opens the site. It takes about five minutes. Setup asks for no accounts and no API keys.
 
 ## What it needs
 
@@ -60,6 +60,8 @@ Setup registers the vault's MCP server with Claude Code (`claude mcp add --scope
 | `design_references` | Returns saved websites, images and videos with palettes, fonts and image links |
 | `read_notebook` | Reads your notebook |
 | `add_to_vault` | Saves a link for the helper to research |
+
+Setup also installs a `vault` skill into `~/.claude/skills` and `~/.codex/skills`, written for your vault's name. It tells your agent when to reach for these tools, for example to pull design references before UI work. Type `/vault` to call it. If you already have a skill called `vault`, setup leaves it alone.
 
 Things to ask your agent:
 
@@ -99,13 +101,20 @@ It pulls the latest code, installs, rebuilds, updates the database and restarts 
 Tell your agent: remove my vault
 ```
 
-It stops the site and the helper, removes autostart and the MCP registration, and asks before it deletes your data.
+It stops the site and the helper, removes autostart, the MCP registration and the skills setup installed, and asks before it deletes your data.
 
 ## Maximilian's catalog
 
-Maximilian keeps his own vault and picked his favourite saves as a starter set: 7 websites, 128 images in 14 sets and 22 videos, most of them design references. Setup offers it as the last line of question 2. The catalog holds links and write-ups only. When you load it, the helper takes fresh screenshots of the websites on your computer and loads the images from their original addresses. Links that no longer work are skipped. Each item shows a small "From Maximilian's Vault" credit that links to [his X profile](https://x.com/SnooptyX).
+Maximilian keeps his own vault and picked his favourite saves as a starter set: 7 websites, 128 images in 14 sets, 22 videos and 2 skills, most of them design references. Setup offers it as the last line of question 2. The catalog holds links and write-ups only. When you load it, the helper takes fresh screenshots of the websites on your computer and loads the images from their original addresses. Links that no longer work are skipped. Each item shows a small "From Maximilian's Vault" credit that links to [his X profile](https://x.com/SnooptyX).
 
 To load it later: `node scripts/vault.mjs catalog`.
+
+The two skills in the catalog are other people's work, and setup offers to install them into your skills folder when you load the catalog:
+
+- [Impeccable](https://github.com/pbakaus/impeccable) by Paul Bakaus, under the [Apache 2.0 licence](https://github.com/pbakaus/impeccable/blob/main/LICENSE). It designs, critiques, audits, polishes and animates web and native app frontends.
+- [Stageshow](https://github.com/benjitaylor/skills/tree/main/stageshow) by Benji Taylor, under the [MIT licence](https://github.com/benjitaylor/skills/blob/main/stageshow/LICENSE). It builds faux product UI: app windows, dashboards, phones and animated cursor demos in React and plain CSS.
+
+Setup downloads each one from its author's GitHub repo at a fixed commit. This repo holds no copy of their files. If a skill with the same name is already in your skills folder, setup skips it.
 
 ## How it works
 

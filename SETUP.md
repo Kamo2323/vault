@@ -21,7 +21,7 @@ The person needs Node 22 or newer and Git. If `node --version` fails or prints a
 
 Before you ask, find the person's first name. Try `git config --global user.name`, then the full name of the computer account (`id -F` on macOS, `(Get-LocalUser $env:USERNAME).FullName` in PowerShell on Windows). If you find nothing, leave it empty and the default name becomes "My Vault".
 
-Count the catalog: `node scripts/vault.mjs catalog-info` prints how many websites, images and videos Maximilian's catalog has. If it says there is no catalog, leave the catalog line out of question 2.
+Count the catalog: `node scripts/vault.mjs catalog-info` prints how many websites, images, videos and skills Maximilian's catalog has. If it says there is no catalog, leave both catalog lines out of question 2.
 
 Then ask exactly these five questions in one message, in the chat. Number them. Show the defaults so the person can answer in one line, for example "1 default, 2 all, 3 yes, 4 no, 5 skip".
 
@@ -37,27 +37,29 @@ Then ask exactly these five questions in one message, in the chat. Number them. 
    - [x] X posts
    - [x] Notebook
    - [x] Load Maximilian's catalog? <counts>
+     - [x] With the catalog, install two of its skills into your skills folder: Impeccable by Paul Bakaus and Stageshow by Benji Taylor
 3. Import the skills and MCP servers already installed on this computer into Mine? Default: yes.
 4. Do you want to put it online now? If yes, where? Default: no, it stays on this computer.
 5. Paste 1 to 3 links to save as your first items. You can skip this.
 
-Fill in [Name], and put the counts that `catalog-info` printed in place of <counts>, for example "10 websites, 134 images, 23 videos". Ask nothing else. If an answer is unclear, ask about that one answer again.
+Fill in [Name], and put the counts that `catalog-info` printed in place of <counts>, for example "7 websites, 128 images, 22 videos, 2 skills". Ask nothing else. If an answer is unclear, ask about that one answer again.
 
 ## 3. Run setup
 
 Turn the answers into one command. Run it from the repo folder:
 
 ```
-node scripts/vault.mjs setup --name "<first name>" --vault-name "<answer 1>" --kinds <list> --import-mine <yes|no> --catalog <yes|no> --links "<url> <url>"
+node scripts/vault.mjs setup --name "<first name>" --vault-name "<answer 1>" --kinds <list> --import-mine <yes|no> --catalog <yes|no> --catalog-skills <yes|no> --links "<url> <url>"
 ```
 
 - `--name` is the first name you found. If the answer to question 1 has the form "Ana's Vault", use "Ana".
 - `--kinds` is a comma list of the ticked kinds: `skill,repo,mcp,website,image,video,reel,post,notebook`. Use `all` when everything stays ticked.
 - `--catalog yes` only when the catalog line stays ticked.
+- `--catalog-skills yes` only when the catalog line and the skills line under it both stay ticked.
 - Leave out `--links` when they skipped question 5.
 - Add `--port <n>` only if port 3000 is taken. The script tells you when it is.
 
-The command takes 3 to 6 minutes. It checks the tools, writes `vault.config.json` and the two `.env` files, installs the packages, builds the site, turns on autostart, starts the site and the helper, registers the vault's MCP server with Claude Code and Codex, loads the catalog, saves the first links and opens the site in the browser. Let it finish. Tell the person in one line what it is doing while it runs.
+The command takes 3 to 6 minutes. It checks the tools, writes `vault.config.json` and the two `.env` files, installs the packages, builds the site, turns on autostart, starts the site and the helper, registers the vault's MCP server with Claude Code and Codex, installs the `vault` skill, loads the catalog, installs Impeccable and Stageshow if asked, saves the first links and opens the site in the browser. Let it finish. Tell the person in one line what it is doing while it runs.
 
 If a step fails, read the error, fix the cause if you can (a missing tool, a busy port) and run the same command again. Setup keeps earlier answers and can run any number of times. If you can't fix it, show the person the last 30 lines of output and point them to https://github.com/Kamo2323/vault/issues.
 
@@ -68,7 +70,8 @@ Keep it short:
 - The address of their vault (setup prints it, usually http://localhost:3000). It opens only on this computer.
 - To save something, paste a link into the box on the home page. The helper researches it and files it within a minute or two.
 - The helper and the site start by themselves when they sign in to the computer. The helper only works while the computer is on. Links saved while it is off wait and get researched when it is back.
-- Their coding agent can now use the vault. In a new Claude Code or Codex session they can ask things like "find a design reference in my vault for a pricing page" or "save this link to my vault". The agent must be restarted to see the new MCP server.
+- Their coding agent can now use the vault. In a new Claude Code or Codex session they can type `/vault` or ask things like "find a design reference in my vault for a pricing page" or "save this link to my vault". The agent must be restarted to see the new MCP server and skills.
+- Which skills setup installed, and which it skipped because a skill with that name was already there.
 - Which optional tools were missing, if setup listed any (gh, Chrome, python3, ffmpeg), and what each one would add.
 
 If they answered yes to question 4, go on with "Put the vault online" below.
@@ -123,7 +126,7 @@ It stops the site and the helper, pulls the latest code, installs packages, rebu
 
 When the person says "remove my vault":
 
-1. Run `node scripts/vault.mjs uninstall`. It stops the site and the helper, removes autostart and removes the MCP server from Claude Code and Codex.
+1. Run `node scripts/vault.mjs uninstall`. It stops the site and the helper, removes autostart, removes the MCP server from Claude Code and Codex, and removes the skills setup installed. Skills that were there before setup stay.
 2. Ask: "Delete your saved data too, or keep a copy?" Their data is in `.data/` and their settings in `vault.config.json`.
 3. If they want a copy, move `.data` and `vault.config.json` to a folder they name (default: `vault-backup` in their home folder).
 4. Delete the repo folder. Leave the folder first: on macOS `rm -rf <folder>`, on Windows `cmd /c rmdir /s /q "<folder>"`. If Windows says a file is in use, ask the person to close other agent sessions that used the vault, then try again.
