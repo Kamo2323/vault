@@ -171,6 +171,54 @@ function pidAlive(pid) {
 
 function runState() { return readJson(STATE_FILE, null) }
 
+/**
+ * True when the state file's pid is still this vault's supervisor. After a crash or a
+ * reboot the old pid can belong to another program, and trusting it would keep the
+ * vault from ever starting again.
+ */
+function runAlive(state) {
+  if (!state || !pidAlive(state.pid)) return false
+  if (IS_WIN) return /node/i.test(capture('tasklist', ['/FI', `PID eq ${state.pid}`, '/NH']) ?? '')
+  return (capture('ps', ['-p', String(state.pid), '-o', 'command=']) ?? '').includes('vault.mjs')
+}
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
+
+/** Every descendant pid of the given pids (macOS and Linux). */
+function descendants(pids) {
+  const table = capture('ps', ['-A', '-o', 'pid=,ppid=']) ?? ''
+  const kids = new Map()
+  for (const line of table.split('\n')) {
+    const [pid, ppid] = line.trim().split(/\s+/).map(Number)
+    if (!pid) continue
+    if (!kids.has(ppid)) kids.set(ppid, [])
+    kids.get(ppid).push(pid)
+  }
+  const out = []
+  const queue = [...pids]
+  while (queue.length) {
+    for (const k of kids.get(queue.shift()) ?? []) { out.push(k); queue.push(k) }
+  }
+  return out
+}
+
+/**
+ * Safety net for macOS and Linux: kills anything still running from this folder's helper
+ * or site, including research runs the helper started in their own process group. The
+ * MCP server is left alone, since an open agent session may be using it.
+ */
+function sweepStrays() {
+  if (IS_WIN) return 0
+  const markers = [`${HELPER}${path.sep}`, path.join(WEB, 'node_modules', 'next'), `${fileURLToPath(import.meta.url)} run`]
+  let n = 0
+  for (const line of (capture('ps', ['-A', '-o', 'pid=,command=']) ?? '').split('\n')) {
+    const m = /^\s*(\d+)\s+(.*)$/.exec(line)
+    if (!m || Number(m[1]) === process.pid) continue
+    if (markers.some((mark) => m[2].includes(mark))) { try { process.kill(Number(m[1]), 'SIGKILL'); n++ } catch { /* gone */ } }
+  }
+  return n
+}
+
 function openUrl(url) {
   if (IS_MAC) spawn('open', [url], { detached: true, stdio: 'ignore' }).unref()
   else if (IS_WIN) spawn('cmd', ['/c', 'start', '', url], { detached: true, stdio: 'ignore', windowsHide: true }).unref()
@@ -304,7 +352,7 @@ function webCommand() {
 async function cmdRun() {
   mkdirSync(LOGS, { recursive: true })
   const state = runState()
-  if (state && state.pid !== process.pid && pidAlive(state.pid)) {
+  if (state && state.pid !== process.pid && runAlive(state)) {
     say(`Already running (pid ${state.pid}) on ${siteUrl()}.`)
     return
   }
@@ -317,7 +365,8 @@ async function cmdRun() {
       if (stopping) return
       const log = openSync(path.join(LOGS, `${name}.log`), 'a')
       appendFileSync(path.join(LOGS, `${name}.log`), `\n--- ${new Date().toISOString()} starting ${name}\n`)
-      const child = spawn(cmd, args, { cwd, stdio: ['ignore', log, log], windowsHide: true, env: { ...process.env, NODE_ENV: 'production', PORT: String(port()) } })
+      // detached on macOS/Linux: each child leads its own process group, so stop can end the whole tree.
+      const child = spawn(cmd, args, { cwd, stdio: ['ignore', log, log], windowsHide: true, detached: !IS_WIN, env: { ...process.env, NODE_ENV: 'production', PORT: String(port()) } })
       children.set(name, child)
       const started = Date.now()
       child.on('exit', (code) => {
@@ -332,12 +381,23 @@ async function cmdRun() {
   if (!remoteUrl()) launch('site', webCommand(), WEB)
   // The helper talks to the site, so give the site a head start.
   launch('helper', helperCommand(), HELPER, remoteUrl() ? 0 : 4000)
-  const shutdown = () => {
+  const shutdown = async () => {
     if (stopping) return
     stopping = true
-    for (const child of children.values()) { try { child.kill() } catch { /* gone */ } }
+    const pids = [...children.values()].map((c) => c.pid).filter(Boolean)
+    if (IS_WIN) {
+      for (const pid of pids) capture('taskkill', ['/PID', String(pid), '/T', '/F'])
+    } else {
+      // Ask nicely, give the helper 6 seconds to finish, then end every process in the tree.
+      const tree = descendants(pids)
+      for (const pid of pids) { try { process.kill(-pid, 'SIGTERM') } catch { try { process.kill(pid, 'SIGTERM') } catch { /* gone */ } } }
+      const until = Date.now() + 6000
+      while (Date.now() < until && children.size) await sleep(200)
+      for (const pid of new Set([...tree, ...descendants(pids), ...pids])) { try { process.kill(pid, 'SIGKILL') } catch { /* gone */ } }
+      for (const pid of pids) { try { process.kill(-pid, 'SIGKILL') } catch { /* gone */ } }
+    }
     try { if (runState()?.pid === process.pid) rmSync(STATE_FILE) } catch { /* fine */ }
-    setTimeout(() => process.exit(0), 1500)
+    process.exit(0)
   }
   process.on('SIGTERM', shutdown)
   process.on('SIGINT', shutdown)
@@ -349,7 +409,7 @@ async function cmdRun() {
 
 async function cmdStart({ quiet = false, remote = Boolean(remoteUrl()) } = {}) {
   const state = runState()
-  if (state && pidAlive(state.pid)) {
+  if (runAlive(state)) {
     if (!quiet) say(`Already running on ${siteUrl()} (pid ${state.pid}).`)
     return true
   }
@@ -370,7 +430,12 @@ async function cmdStart({ quiet = false, remote = Boolean(remoteUrl()) } = {}) {
 
 async function cmdStop({ quiet = false } = {}) {
   const state = runState()
-  if (!state || !pidAlive(state.pid)) { if (!quiet) say('Not running.'); try { rmSync(STATE_FILE) } catch { /* fine */ } return }
+  if (!runAlive(state)) {
+    const swept = sweepStrays()
+    if (!quiet) say(swept ? `Stopped ${swept} leftover process${swept === 1 ? '' : 'es'}.` : 'Not running.')
+    try { rmSync(STATE_FILE) } catch { /* fine */ }
+    return
+  }
   if (IS_WIN) {
     writeFileSync(path.join(DATA, 'stop-request'), '')
   } else {
@@ -382,6 +447,7 @@ async function cmdStop({ quiet = false } = {}) {
     if (IS_WIN) capture('taskkill', ['/PID', String(state.pid), '/T', '/F'])
     else { try { process.kill(state.pid, 'SIGKILL') } catch { /* gone */ } }
   }
+  sweepStrays()
   try { rmSync(STATE_FILE) } catch { /* fine */ }
   try { rmSync(path.join(DATA, 'stop-request')) } catch { /* fine */ }
   say('Stopped.')
@@ -390,7 +456,7 @@ async function cmdStop({ quiet = false } = {}) {
 async function cmdStatus() {
   const c = config()
   const state = runState()
-  const running = state && pidAlive(state.pid)
+  const running = runAlive(state)
   say(`Vault:      ${c.vaultName ?? '(not set up)'}`)
   say(`Folder:     ${ROOT}`)
   say(`Site:       ${siteUrl()} ${running ? `(running, pid ${state.pid})` : '(stopped)'}`)
