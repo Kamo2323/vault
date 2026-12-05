@@ -729,11 +729,11 @@ async function installCatalogSkills() {
       writeFileSync(path.join(work, 'skill.tar.gz'), Buffer.from(await res.arrayBuffer()))
       const top = `${s.repo.split('/')[1]}-${s.commit}`
       const dirs = [...new Set(wanted.map((t) => s.dirs[t.agent]))]
-      spawnSync(tar, ['-xzf', 'skill.tar.gz', ...dirs.map((d) => `${top}/${d}`)], { cwd: work, stdio: 'ignore' })
+      const untar = spawnSync(tar, ['-xzf', 'skill.tar.gz', ...dirs.map((d) => `${top}/${d}`)], { cwd: work, encoding: 'utf8', stdio: ['ignore', 'ignore', 'pipe'] })
       if (s.extra.length) spawnSync(tar, ['-xzf', 'skill.tar.gz', ...s.extra.map((f) => `${top}/${f}`)], { cwd: work, stdio: 'ignore' })
       for (const t of wanted) {
         const src = path.join(work, top, ...s.dirs[t.agent].split('/'))
-        if (!existsSync(path.join(src, 'SKILL.md'))) throw new Error(`the download has no ${s.dirs[t.agent]}/SKILL.md`)
+        if (!existsSync(path.join(src, 'SKILL.md'))) throw new Error(`the download has no ${s.dirs[t.agent]}/SKILL.md${untar.stderr?.trim() ? ` (tar: ${untar.stderr.trim().split('\n')[0]})` : ''}`)
         const dest = path.join(t.dir, s.name)
         rmSync(dest, { recursive: true, force: true })
         mkdirSync(t.dir, { recursive: true })
