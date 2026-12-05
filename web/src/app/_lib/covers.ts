@@ -21,7 +21,7 @@ export async function kindCovers(world: World): Promise<Partial<Record<Kind, Ite
 
 /**
  * The first few names in each kind of a world, for the kind tiles: a tile for
- * Skills reads "stageshow, reel, product-demo and 153 more" instead of being
+ * Skills reads "meeting-notes, changelog, screenshot-review and 153 more" instead of being
  * an empty field. Your own skills lead; then the most recently touched.
  */
 export async function kindNames(world: World, per = 3): Promise<Partial<Record<Kind, string[]>>> {
