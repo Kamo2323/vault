@@ -101,9 +101,11 @@ function needsShell(cmd) { return IS_WIN && /\.(cmd|bat)$/i.test(cmd) }
 /** cmd.exe points %~dp0 at the current folder when a bare batch name is quoted, which breaks npm.cmd. Quote only paths with spaces. */
 function shellCmd(cmd) { return needsShell(cmd) && /\s/.test(cmd) ? `"${cmd}"` : cmd }
 function shellArgs(cmd, args) { return needsShell(cmd) ? args.map((a) => (/[\s&()^|<>"]/.test(a) ? `"${a.replace(/"/g, '""')}"` : a)) : args }
+/** The [command, args] pair for spawn. Through a shell it is one string with no args, as Node 24 warns (DEP0190) about args next to shell: true. */
+function argv(cmd, args) { return needsShell(cmd) ? [[shellCmd(cmd), ...shellArgs(cmd, args)].join(' '), []] : [cmd, args] }
 
 function run(cmd, args, opts = {}) {
-  const r = spawnSync(shellCmd(cmd), shellArgs(cmd, args), { stdio: 'inherit', shell: needsShell(cmd), ...opts })
+  const r = spawnSync(...argv(cmd, args), { stdio: 'inherit', shell: needsShell(cmd), ...opts })
   if (r.error) throw r.error
   return r.status ?? 1
 }
@@ -115,7 +117,7 @@ function must(cmd, args, opts = {}) {
 
 function capture(cmd, args, opts = {}) {
   try {
-    return execFileSync(shellCmd(cmd), shellArgs(cmd, args), { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: 20000, shell: needsShell(cmd), ...opts }).trim()
+    return execFileSync(...argv(cmd, args), { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: 20000, shell: needsShell(cmd), ...opts }).trim()
   } catch { return null }
 }
 
@@ -221,6 +223,27 @@ function sweepStrays() {
     const m = /^\s*(\d+)\s+(.*)$/.exec(line)
     if (!m || Number(m[1]) === process.pid) continue
     if (markers.some((mark) => m[2].includes(mark))) { try { process.kill(Number(m[1]), 'SIGKILL'); n++ } catch { /* gone */ } }
+  }
+  return n
+}
+
+/**
+ * Ends the vault MCP servers that agent sessions started from this folder. Uninstall needs
+ * it: on Windows a running server keeps the folder from being deleted.
+ */
+function stopMcpServers() {
+  const marker = path.join(MCP, 'start.mjs')
+  if (IS_WIN) {
+    const lit = marker.toLowerCase().replace(/'/g, "''")
+    const ps = `Get-CimInstance Win32_Process | Where-Object { $_.Name -eq 'node.exe' -and $_.CommandLine -and $_.CommandLine.ToLower().Contains('${lit}') } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue; $_.ProcessId }`
+    const out = capture('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', ps], { timeout: 60000 })
+    return (out ?? '').split(/\s+/).filter(Boolean).length
+  }
+  let n = 0
+  for (const line of (capture('ps', ['-A', '-o', 'pid=,command=']) ?? '').split('\n')) {
+    const m = /^\s*(\d+)\s+(.*)$/.exec(line)
+    if (!m || Number(m[1]) === process.pid || !m[2].includes(marker)) continue
+    try { process.kill(Number(m[1]), 'SIGTERM'); n++ } catch { /* gone */ }
   }
   return n
 }
@@ -584,7 +607,7 @@ function chooseMcpName(claude, codex) {
   const mine = MCP
   const taken = (name) => {
     if (claude) {
-      const r = spawnSync(shellCmd(claude), shellArgs(claude, ['mcp', 'get', name]), { encoding: 'utf8', timeout: 30000, shell: needsShell(claude) })
+      const r = spawnSync(...argv(claude, ['mcp', 'get', name]), { encoding: 'utf8', timeout: 30000, shell: needsShell(claude) })
       const text = `${r.stdout ?? ''}${r.stderr ?? ''}`
       // Only "No MCP server named" means free. Any other failure counts as taken, so we never remove someone else's entry.
       if (r.status === 0 ? !text.includes(mine) : !/No MCP server named/i.test(text)) return true
@@ -612,14 +635,14 @@ function cmdMcpOn() {
   const claude = which('claude')
   if (claude) {
     capture(claude, ['mcp', 'remove', '--scope', 'user', name])
-    const r = spawnSync(shellCmd(claude), shellArgs(claude, ['mcp', 'add', '--scope', 'user', name, '--', ...cmd]), { encoding: 'utf8', shell: needsShell(claude) })
+    const r = spawnSync(...argv(claude, ['mcp', 'add', '--scope', 'user', name, '--', ...cmd]), { encoding: 'utf8', shell: needsShell(claude) })
     if (r.status === 0) { say(`    Claude Code: MCP server "${name}" added (user scope).`); done++ }
     else warn(`Claude Code MCP add failed: ${(r.stderr || r.stdout).trim()}`)
   }
   const codex = which('codex')
   if (codex) {
     capture(codex, ['mcp', 'remove', name])
-    const r = spawnSync(shellCmd(codex), shellArgs(codex, ['mcp', 'add', name, '--', ...cmd]), { encoding: 'utf8', shell: needsShell(codex) })
+    const r = spawnSync(...argv(codex, ['mcp', 'add', name, '--', ...cmd]), { encoding: 'utf8', shell: needsShell(codex) })
     if (r.status === 0) { say(`    Codex: MCP server "${name}" added (~/.codex/config.toml).`); done++ }
     else warn(`Codex MCP add failed: ${(r.stderr || r.stdout).trim()}`)
   }
@@ -749,6 +772,8 @@ async function cmdUninstall() {
   cmdAutostartOff()
   step('Removing the MCP server registration')
   cmdMcpOff()
+  const ended = stopMcpServers()
+  if (ended) say(`    Ended ${ended} vault MCP server${ended === 1 ? '' : 's'} that open agent sessions were using.`)
   say(`\nThe vault is stopped. Your data is still in ${DATA} and your settings in ${CONFIG_FILE}.`)
   say(`Delete the folder ${ROOT} to remove everything.`)
 }

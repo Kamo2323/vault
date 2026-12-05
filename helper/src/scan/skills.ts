@@ -8,7 +8,7 @@ export async function scanSkills(opts: { skillsDir: string; pluginsFile: string 
   async function skill(folder: string, group: string, plugin?: string, github?: string) {
     try {
     const md = await read(path.join(folder, 'SKILL.md')); if (!md) return
-    const fm = frontmatter(md); const title = fm.name ?? path.basename(folder); const name = slugName(title)
+    const fm = frontmatter(md, path.join(folder, 'SKILL.md')); const title = fm.name ?? path.basename(folder); const name = slugName(title)
     const local_key = plugin ? `skill:plugin:${plugin}:${name}` : `skill:own:${name}`
     if (found.has(local_key)) return
     found.set(local_key, { local_key, kind: 'skill', title, tagline: (fm.description ?? '').split(/(?<=[.!?])\s/)[0].slice(0, 120), description: fm.description ?? '', body_md: fm.body, cover_url: null, tags: [], meta: { group, local_path: folder }, match_keys: matchKeysFor({ skill_name: name, github_full_name: github }), source: { skillMd: md } })

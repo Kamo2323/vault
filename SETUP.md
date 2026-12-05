@@ -126,7 +126,7 @@ When the person says "remove my vault":
 1. Run `node scripts/vault.mjs uninstall`. It stops the site and the helper, removes autostart and removes the MCP server from Claude Code and Codex.
 2. Ask: "Delete your saved data too, or keep a copy?" Their data is in `.data/` and their settings in `vault.config.json`.
 3. If they want a copy, move `.data` and `vault.config.json` to a folder they name (default: `vault-backup` in their home folder).
-4. Delete the repo folder. Leave the folder first: on macOS `rm -rf <folder>`, on Windows `Remove-Item -Recurse -Force <folder>` in PowerShell.
+4. Delete the repo folder. Leave the folder first: on macOS `rm -rf <folder>`, on Windows `cmd /c rmdir /s /q "<folder>"`. If Windows says a file is in use, ask the person to close other agent sessions that used the vault, then try again.
 
 Do not delete anything before they answer question 2.
 
