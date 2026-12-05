@@ -103,7 +103,8 @@ export function readRow(row: unknown, credit = DEFAULT_CREDIT): RowResult {
     cover_url: fullName ? `https://opengraph.githubassets.com/1/${fullName}` : null,
     cover_alt: title,
     tags: strings(r.tags).slice(0, 12),
-    labels: strings(r.labels),
+    // "Starter" only picked the item for the export; it means nothing in someone else's vault.
+    labels: strings(r.labels).filter(l => l.toLowerCase() !== 'starter'),
     match_keys: matchKeysFor({ source_url: url }),
     meta,
   })

@@ -25,6 +25,11 @@ test('maps summary to tagline and writeup to description, and keeps palette, fon
   expect(item.match_keys).toEqual(['url:vercel.com'])
 })
 
+test('drops the Starter label that picked the item for the export', () => {
+  const { item } = entry({ kind: 'website', title: 'Linear', source_url: 'https://linear.app', labels: ['Starter', 'Web design'] })
+  expect(item.labels).toEqual(['Web design'])
+})
+
 test('images keep their set; the set is ignored on other kinds', () => {
   expect(entry(sample.items[2]).set).toBe('Public domain classics')
   expect(entry({ kind: 'website', title: 'W', source_url: 'https://a.example', set: 'S' }).set).toBeUndefined()
