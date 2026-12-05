@@ -161,7 +161,7 @@ describe('vault MCP tools', () => {
     expect(result).toContain('Verifies web layouts automatically.')
   })
 
-  it('design_references fetches labelled websites, images and videos with palettes, fonts, layout notes, and screenshot URLs', async () => {
+  it('design_references fetches websites, images and videos with palettes, fonts, layout notes, and screenshot URLs', async () => {
     const website = makeItem({
       id: 'web-1',
       world: 'saved',
@@ -209,7 +209,7 @@ describe('vault MCP tools', () => {
 
     expect(mockFetch).toHaveBeenCalledTimes(3)
     expect(String(mockFetch.mock.calls[0][0])).toBe(
-      'https://vault.example.com/api/helper/items?world=saved&kind=website&q=editorial&label=Web+design&limit=100',
+      'https://vault.example.com/api/helper/items?world=saved&kind=website&q=editorial&limit=100',
     )
     expect(String(mockFetch.mock.calls[1][0])).toBe(
       'https://vault.example.com/api/helper/items?world=saved&kind=image&q=editorial&include_members=1&limit=100',

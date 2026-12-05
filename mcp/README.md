@@ -5,7 +5,7 @@ This MCP server connects Claude Code and Codex to your vault over `stdio`. It ex
 - `search_vault` searches the vault by keyword, optionally filtered by `world` (`mine` or `saved`), `kind` and `label`.
 - `list_vault` lists the items for one `world` and `kind`.
 - `get_vault_item` returns the full one-pager and metadata for one item by ID.
-- `design_references` returns saved websites labelled Web design, images and videos, with palettes, fonts, layout notes and screenshot URLs.
+- `design_references` returns saved websites (those labelled Web design first), images and videos, with palettes, fonts, layout notes and screenshot URLs.
 - `read_notebook` returns the notebook as Markdown with its last update date.
 - `add_to_vault` queues a link, with an optional note, for the helper on your computer to research and file.
 

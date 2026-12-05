@@ -11,19 +11,19 @@ test('search and list pass the label and support post/video', async () => {
   expect(new URL(String(fetcher.mock.calls[0][0])).searchParams.get('label')).toBe('Web design')
   expect(new URL(String(fetcher.mock.calls[1][0])).searchParams.get('label')).toBe('UI')
 })
-test('design references exclude unlabelled websites and members, resolve complete groups, and include videos', async () => {
+test('design references list labelled websites first, exclude members, resolve complete groups, and include videos', async () => {
   const member = item({ id: 'm1', title: 'Member one', cover_url: '/api/files/one.png', meta: { group_id: 'g' } })
   const missing = item({ id: 'm2', title: 'Member two', cover_url: '/api/files/two.png', meta: { group_id: 'g' } })
   const fetcher = vi.fn<typeof fetch>(async raw => {
     const url = new URL(String(raw))
     if (url.pathname.endsWith('/m2')) return Response.json({ item: missing })
-    if (url.searchParams.get('kind') === 'website') return Response.json({ items: [item({ id: 'yes', kind: 'website', title: 'Design website', labels: ['web DESIGN'] }), item({ id: 'no', kind: 'website', title: 'Ordinary website' })] })
+    if (url.searchParams.get('kind') === 'website') return Response.json({ items: [item({ id: 'no', kind: 'website', title: 'Ordinary website' }), item({ id: 'yes', kind: 'website', title: 'Design website', labels: ['web DESIGN'] })] })
     if (url.searchParams.get('kind') === 'image') return Response.json({ items: [item({ id: 'g', title: 'Grouped photos', meta: { member_ids: ['m1','m2'] } }), member] })
     if (url.searchParams.get('kind') === 'video') return Response.json({ items: [item({ id: 'v', kind: 'video', title: 'Launch video', meta: { video: { src: 'https://cdn.example/launch.mp4', embed: null, page_url: null, site: 'example.com' } } })] })
     throw new Error(`Unexpected URL ${url}`)
   })
   const result = await designReferences({}, config, fetcher)
-  expect(result).toContain('Design website'); expect(result).not.toContain('Ordinary website')
+  expect(result).toContain('Ordinary website'); expect(result.indexOf('Design website')).toBeLessThan(result.indexOf('Ordinary website'))
   expect(result.match(/### Grouped photos/g)).toHaveLength(1)
   expect(result).not.toContain('### Member one')
   expect(result).toContain('https://vault.example/api/files/one.png')

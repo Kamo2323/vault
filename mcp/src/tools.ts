@@ -186,7 +186,6 @@ export async function designReferences(
     p.set('world', 'saved')
     p.set('kind', kind)
     if (args.query) p.set('q', args.query)
-    if (kind === 'website') p.set('label', LABEL_WEB_DESIGN)
     if (kind === 'image') p.set('include_members', '1')
     p.set('limit', '100')
     return p.toString()
@@ -206,7 +205,9 @@ export async function designReferences(
     vaultRequest<{ items: Item[] }>(`/api/helper/items?${makeParams('video')}`, config, fetchFn),
   ])
 
-  const websites = websitesRes.items.filter(item => item.labels?.some(label => label.toLowerCase() === LABEL_WEB_DESIGN.toLowerCase()))
+  // Every saved website counts; the ones labelled Web design come first.
+  const isDesign = (item: Item) => item.labels?.some(label => label.toLowerCase() === LABEL_WEB_DESIGN.toLowerCase()) ?? false
+  const websites = [...websitesRes.items.filter(isDesign), ...websitesRes.items.filter(item => !isDesign(item))]
   const images = imagesRes.items.filter(item => !item.meta.group_id)
   // Alternate kinds so each appears in the first 40.
   const combined: Item[] = []

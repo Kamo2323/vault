@@ -26,7 +26,7 @@ export function toolDescriptions(owner: OwnerConfig) {
     search_vault: `Search ${vault} across Mine (installed on ${whose} computer) and Saved (skills, repos, MCP servers, websites, images, videos, reels, X posts).`,
     list_vault: `List items in ${vault} for a given world ('mine' or 'saved') and kind.`,
     get_vault_item: `Fetch the full markdown one-pager and metadata for a single item in ${vault}.`,
-    design_references: `Retrieve websites labelled Web design, images (complete groups), and videos from ${vault} with palettes, fonts, layout notes, and image URLs.`,
+    design_references: `Retrieve saved websites (those labelled Web design first), images (complete groups), and videos from ${vault} with palettes, fonts, layout notes, and image URLs.`,
     read_notebook: `Read ${whose} saved notebook from ${vault} as Markdown with its last update date.`,
     add_to_vault: `Queue a URL (and optional note) to be researched and filed into ${vault} by the helper on ${whose} computer.`,
   }
